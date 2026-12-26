@@ -97,7 +97,8 @@ fn load_from(dir: &Path, name: &str) -> Result<ThemeFile, String> {
             Some(text) => text.to_owned(),
             None => {
                 return Err(format!(
-                    "theme '{name}' not found (looked in ~/.horin/themes/)"
+                    "theme '{name}' not found (looked in {}/themes/)",
+                    config::display_dir()
                 ));
             }
         },

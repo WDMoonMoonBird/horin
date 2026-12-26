@@ -107,6 +107,8 @@ Single-letter shortcuts work only when no text field is focused.
 
 ## Configuration (~/.horin/config.toml, excerpt)
 
+If the folder ~/.config/horin exists, horin uses it instead of ~/.horin for everything.
+
     [ui]
     theme = "horin"
     mode = "system"                # "system" | "light" | "dark"

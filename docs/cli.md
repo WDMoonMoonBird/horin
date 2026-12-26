@@ -25,7 +25,7 @@ Check it with `horin version`.
 ## How it works
 
 macOS gives Calendar access to apps, not to terminals, so the command asks the horin app to do
-the work: it talks to it over a local socket (`~/.horin/app.sock`, readable only by you). When
+the work: it talks to it over a local socket (`~/.horin/app.sock`, or in `~/.config/horin` if that folder exists; readable only by you). When
 horin isn't running, the command starts it in the background, without its window, and waits for
 it. horin needs Calendar access first: open it once and allow it.
 

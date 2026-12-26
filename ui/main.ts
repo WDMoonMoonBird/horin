@@ -1606,6 +1606,7 @@ async function boot(): Promise<void> {
   setLocale(b.locale);
   state.version = b.version;
   state.timeZone = b.time_zone;
+  state.configDir = b.config_dir;
   systemAppearance = b.appearance;
   themeFile = b.theme;
   if (b.theme_error) toast(b.theme_error);

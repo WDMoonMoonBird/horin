@@ -40,6 +40,8 @@ pub struct Boot {
     time_zone: String,
     /// The Mac's language and region, e.g. `de-DE`: dates in the "System" format follow it.
     locale: String,
+    /// horin's folder, `~/.horin` or `~/.config/horin`, for the texts that name it.
+    config_dir: String,
 }
 
 #[tauri::command]
@@ -63,6 +65,7 @@ pub fn boot(app: AppHandle, state: State<'_, AppState>) -> Boot {
         today: clock::format_date(clock::local_date(clock::now_ms())),
         time_zone: clock::zone_name(),
         locale: clock::system_locale(),
+        config_dir: config::display_dir(),
     }
 }
 

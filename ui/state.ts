@@ -19,6 +19,8 @@ export const state = {
   events: new Map<string, CalEvent>(),
   version: "",
   timeZone: "",
+  /** horin's folder as shown in texts; "~/.config/horin" when that exists. */
+  configDir: "~/.horin",
 };
 
 export interface Period {

@@ -1,4 +1,5 @@
-//! Loading and saving `~/.horin/config.toml` (SPEC.md §10).
+//! Loading and saving `~/.horin/config.toml` (SPEC.md §10). `~/.horin` stands for horin's
+//! folder everywhere in the code; it is `~/.config/horin` when that exists ([`horin_dir`]).
 
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -381,11 +382,33 @@ pub struct SessionConfig {
     pub latest_version: Option<String>,
 }
 
-/// `~/.horin`
+/// horin's folder in the home folder, unless `XDG_STYLE_DIR` exists.
+const DEFAULT_DIR: &str = ".horin";
+/// Used instead of `DEFAULT_DIR` when it exists. Fixed, not from `$XDG_CONFIG_HOME`: an app
+/// started from the Dock doesn't see the shell's variables, so the app and the `horin` command
+/// could look in different places.
+const XDG_STYLE_DIR: &str = ".config/horin";
+
+/// `~/.config/horin` if it exists, else `~/.horin`. Looked up on every use, so moving the
+/// folder works while horin runs.
 pub fn horin_dir() -> PathBuf {
-    dirs::home_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join(".horin")
+    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
+    let dir = dir_in(&home);
+    home.join(dir)
+}
+
+/// The folder as shown to the user: `~/.horin` or `~/.config/horin`.
+pub fn display_dir() -> String {
+    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
+    format!("~/{}", dir_in(&home))
+}
+
+fn dir_in(home: &Path) -> &'static str {
+    if home.join(XDG_STYLE_DIR).is_dir() {
+        XDG_STYLE_DIR
+    } else {
+        DEFAULT_DIR
+    }
 }
 
 /// `~/.horin/config.toml`
@@ -696,6 +719,23 @@ mod tests {
         ));
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn folder_is_in_dot_config_only_when_it_exists_there() {
+        let home = tempdir_path();
+        assert_eq!(dir_in(&home), ".horin");
+        fs::create_dir_all(home.join(".config")).unwrap();
+        assert_eq!(dir_in(&home), ".horin");
+        // A file of that name isn't the folder.
+        fs::write(home.join(".config/horin"), "").unwrap();
+        assert_eq!(dir_in(&home), ".horin");
+        fs::remove_file(home.join(".config/horin")).unwrap();
+        // It wins over ~/.horin, also as a link (dotfiles kept elsewhere).
+        fs::create_dir_all(home.join(".horin")).unwrap();
+        fs::create_dir_all(home.join("dotfiles")).unwrap();
+        std::os::unix::fs::symlink(home.join("dotfiles"), home.join(".config/horin")).unwrap();
+        assert_eq!(dir_in(&home), ".config/horin");
     }
 
     #[test]

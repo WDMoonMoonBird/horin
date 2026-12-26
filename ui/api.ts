@@ -212,6 +212,8 @@ export interface Boot {
   time_zone: string;
   /** The Mac's language and region, e.g. "de-DE". */
   locale: string;
+  /** horin's folder: "~/.horin" or "~/.config/horin". */
+  config_dir: string;
 }
 
 export interface AccessInfo {

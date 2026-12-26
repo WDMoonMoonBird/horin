@@ -554,7 +554,7 @@ export class Settings {
           el(
             "p",
             "settings-para",
-            "Claude Code and Claude Desktop run horin mcp, which reads the token from ~/.horin/mcp.json (readable by you only) while horin runs, so their config never holds it. Use HTTP for other clients; that config contains the token, so keep it private.",
+            `Claude Code and Claude Desktop run horin mcp, which reads the token from ${state.configDir}/mcp.json (readable by you only) while horin runs, so their config never holds it. Use HTTP for other clients; that config contains the token, so keep it private.`,
           ),
         );
       }
@@ -790,9 +790,9 @@ export class Settings {
     const file = el("div", "settings-file");
     const edit = el("button", "settings-link", "Edit as Text File");
     edit.type = "button";
-    edit.title = "Open ~/.horin/config.toml in your text editor";
+    edit.title = `Open ${state.configDir}/config.toml in your text editor`;
     edit.addEventListener("click", () => this.cb.editFile());
-    file.append(el("span", "", "Saved to ~/.horin/config.toml"), edit);
+    file.append(el("span", "", `Saved to ${state.configDir}/config.toml`), edit);
     return file;
   }
 
@@ -898,12 +898,12 @@ function settingsRow(label: string, control: HTMLElement): HTMLElement {
   box.append(control);
   // What the setting does, on hover anywhere over its row.
   const hint = HINTS[label];
-  if (hint) row.title = hint;
+  if (hint) row.title = hint.replace("{folder}", state.configDir);
   row.append(el("label", "", label), box);
   return row;
 }
 
-/** Hover explanations of the settings, by the row's label. */
+/** Hover explanations of the settings, by the row's label; `{folder}` is horin's folder. */
 export const HINTS: Record<string, string> = {
   // General
   "Show in Dock": "Show horin's icon in the Dock while it runs.",
@@ -914,7 +914,7 @@ export const HINTS: Record<string, string> = {
   "Check for updates automatically": "Look for a new version shortly after launch and once a day.",
   Updates: "When horin last looked for a new version, and what it found.",
   // Appearance
-  Theme: "The color palette. Theme files in ~/.horin/themes appear here too.",
+  Theme: "The color palette. Theme files in {folder}/themes appear here too.",
   Appearance: "Light or dark, or follow the Mac's appearance (System).",
   "Text size": "The size of everything in the window. ⌘+ and ⌘− change it too.",
   "Sidebar text size": "Text in the sidebar and the right pane, on top of the overall text size.",

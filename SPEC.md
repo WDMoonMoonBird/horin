@@ -594,6 +594,13 @@ Same model as kayet (see kayet SPEC §9). horin can load kayet theme files uncha
 
 Location: `~/.horin/config.toml`. Missing file or keys → defaults, written back.
 
+**Folder:** when `~/.config/horin` exists (a folder, or a link to one), horin uses it instead of
+`~/.horin` for everything: `config.toml`, `themes/`, `app.sock` and `mcp.json`. The two are never
+merged, and horin doesn't create `~/.config/horin` or move anything there by itself. Wherever this
+document says `~/.horin`, it means the folder in use. The path is fixed: `$XDG_CONFIG_HOME` isn't
+read, because an app started from the Dock doesn't see it, so the app and the `horin` command could
+end up in different folders.
+
 ```toml
 [app]
 show_in_dock = true

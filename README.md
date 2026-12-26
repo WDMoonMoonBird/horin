@@ -55,10 +55,23 @@ to install it. `Check for Updates…` in the app menu checks right away. If you 
 - An optional local MCP server, so AI agents can read your calendars, find free time and create
   events
 - A `horin` command for the terminal: agenda, search, free time, create / edit / delete events
-- `~/.horin/config.toml`, applied live; a Settings window over the same file
+- `~/.horin/config.toml` (or [`~/.config/horin`](#config-folder)), applied live; a Settings window
+  over the same file
 - 17 bundled themes, light and dark modes following the system
 
 The full behaviour is specified in [SPEC.md](SPEC.md).
+
+### Config folder
+
+horin keeps its files in `~/.horin`. If `~/.config/horin` exists, it uses that folder instead, so
+moving the folder is all it takes:
+
+```sh
+mkdir -p ~/.config && mv ~/.horin ~/.config/horin
+```
+
+If you keep the folder in a dotfiles repository, ignore `mcp.json` (it holds the MCP token while
+the server runs) and `app.sock`.
 
 ## Build
 
