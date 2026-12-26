@@ -687,6 +687,14 @@ kbd {
   .hw-chip .tm { display: none; }
 }
 
+/* The top menu keeps docs and install; the sections are a scroll away. */
+@media (max-width: 480px) {
+  .nav-links a[href$="#features"] { display: none; }
+}
+@media (max-width: 360px) {
+  .nav-links a[href$="#agents"] { display: none; }
+}
+
 @media (max-width: 600px) {
   .nav-links { gap: 14px; }
   .hero { padding-block: 64px 56px; }

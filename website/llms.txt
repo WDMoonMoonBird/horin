@@ -33,6 +33,7 @@
 ## Links
 
 - Full description (features, MCP, CLI, shortcuts, config): /llms-full.txt
+- Docs (setting up calendars, every setting): https://horin.app/docs/
 - Source: https://github.com/pwittchen/horin
 - README: https://raw.githubusercontent.com/pwittchen/horin/master/README.md
 - Specification: https://raw.githubusercontent.com/pwittchen/horin/master/SPEC.md
