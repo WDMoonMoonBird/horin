@@ -50,9 +50,22 @@
   </header>
 
   <div class="docs">
+    <aside class="docs-side">
+    <!-- docs.js searches the page's text; without it there is no field. -->
+    <div class="d-search" role="search" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+      <input type="search" placeholder="Search docs" aria-label="Search docs" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+    <div class="d-results" role="status" hidden></div>
     <details class="docs-nav" open>
       <summary>Contents</summary>
       <nav aria-label="Documentation">
+        <ul class="d-pages">
+          <li><a href="/docs/" aria-current="page">Calendars &amp; settings</a></li>
+          <li><a href="/docs/mcp/">AI agents (MCP)</a></li>
+          <li><a href="/docs/cli/">Command line</a></li>
+        </ul>
         <p>Getting started</p>
         <ul>
           <li><a href="#quick-start">Quick start</a></li>
@@ -100,6 +113,7 @@
         </ul>
       </nav>
     </details>
+    </aside>
     <main class="docs-main">
 <h1>Set up your calendars</h1>
 <p class="d-lead">horin shows the calendars your Mac already knows. You add accounts once, in macOS, and choose what to see in horin. This page covers both, and every setting.</p>
@@ -124,9 +138,9 @@
 <li>Click <strong>Add Account…</strong>, choose <strong>Google</strong> and sign in in your browser.</li>
 <li>Turn on <strong>Calendars</strong>. Mail, Contacts and Notes can stay off.</li>
 </ol>
-<h3>Shared and secondary calendars</h3>
+<h3 id="shared-and-secondary-calendars">Shared and secondary calendars</h3>
 <p>If a calendar you see on Google’s website is missing on your Mac, Google may not be syncing it. Open <a href="https://calendar.google.com/calendar/syncselect" target="_blank" rel="noopener">Google’s sync settings</a>, tick the calendar, save, and press <kbd>⌘R</kbd> in horin.</p>
-<h3>Several Google accounts</h3>
+<h3 id="several-google-accounts">Several Google accounts</h3>
 <p>Add each one the same way. The sidebar groups calendars by account.</p>
 
 <h2 id="icloud">iCloud</h2>
@@ -160,7 +174,7 @@
 <p>Two more things work only in other calendar apps: inviting guests and creating Meet or Zoom links. <a href="#other-app">Open in another app</a> gets you there quickly.</p>
 
 <h2 id="free-time">Free time</h2>
-<p>When you look for free time with <code>horin free</code> or an AI agent, all-day events don’t count, so a birthday doesn’t block the day. For calendars where they should, such as holidays or time off, choose them in <strong>Settings → Calendar → All-day events block free time</strong>.</p>
+<p>When you look for free time with <a href="/docs/cli/#free"><code>horin free</code></a> or an AI agent, all-day events don’t count, so a birthday doesn’t block the day. For calendars where they should, such as holidays or time off, choose them in <strong>Settings → Calendar → All-day events block free time</strong>.</p>
 
 <h2 id="config-file">Config file</h2>
 <p>Most settings are in the Settings window, <kbd>⌘,</kbd>. All of them are in one text file:</p>
@@ -168,12 +182,12 @@
 
 <p>Open it with <strong>Edit as Text File</strong> in Settings. Save your changes and switch back to horin, and they apply. If the file has a mistake, horin says so, keeps its current settings and leaves the file alone.</p>
 <div class="d-note"><p>horin rewrites the file when it saves settings, so comments you add don’t stay.</p></div>
-<h3>Keep it in ~/.config <span class="d-new">after 0.7.1</span></h3>
+<h3 id="keep-it-in-config">Keep it in ~/.config <span class="d-new">after 0.7.1</span></h3>
 <p>If the folder <code>~/.config/horin</code> exists, horin uses it instead of <code>~/.horin</code>. To switch, move the folder:</p>
 <pre><code>mkdir -p ~/.config &amp;&amp; mv ~/.horin ~/.config/horin</code></pre>
 
-<h3>Calendar ids</h3>
-<p>The file refers to calendars by id, because names can repeat. Right-click a calendar in the sidebar and choose <strong>Copy Calendar ID</strong>, or list them all with the <a href="https://github.com/pwittchen/horin/blob/master/docs/cli.md">command line tool</a>:</p>
+<h3 id="calendar-ids">Calendar ids</h3>
+<p>The file refers to calendars by id, because names can repeat. Right-click a calendar in the sidebar and choose <strong>Copy Calendar ID</strong>, or list them all with the <a href="/docs/cli/">command line tool</a>:</p>
 <pre><code>horin calendars --ids</code></pre>
 
 
@@ -221,7 +235,7 @@ open_events_in = { name = "BusyCal", url = "busycalevent://find/{calendar}/{titl
 <p>horin fills in <code>{calendar}</code>, <code>{title}</code>, <code>{date}</code> and <code>{datetime}</code> from the event. An empty <code>url</code> means Apple’s Calendar.</p>
 
 <h2 id="agents">AI agents</h2>
-<p>horin can let AI agents such as Claude Code use your calendar. It is off until you turn it on in <strong>Settings → MCP</strong>, where <strong>Copy client config</strong> gives you the setup for your client.</p>
+<p>horin can let AI agents such as Claude Code use your calendar. It is off until you turn it on in <strong>Settings → MCP</strong>, where <strong>Copy client config</strong> gives you the setup for your client. <a href="/docs/mcp/">AI agents (MCP)</a> has the details.</p>
 <p>Hiding a calendar in the sidebar doesn’t hide it from agents. Choose what they see under <strong>Calendars</strong> in the same tab, and turn off <strong>Allow creating and changing events</strong> to make access read-only.</p>
 
 <h2 id="reference">Reference</h2>
@@ -230,59 +244,59 @@ open_events_in = { name = "BusyCal", url = "busycalevent://find/{calendar}/{titl
 <div class="d-table d-ref"><table>
 <thead><tr><th>Key</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>show_in_dock</code></td><td><code>true</code></td><td>Show horin in the Dock. Off, it lives in the menu bar.</td></tr>
-<tr><td><code>launch_at_login</code></td><td><code>false</code></td><td>Start horin when you log in.</td></tr>
-<tr><td><code>global_shortcut</code></td><td><code>"Ctrl+Alt+Cmd+C"</code></td><td>Shows or hides the window from any app. Empty turns it off.</td></tr>
-<tr><td><code>keep_window_alive</code></td><td><code>false</code></td><td>Keep the hidden window in memory, so it opens instantly.</td></tr>
-<tr><td><code>open_events_in</code></td><td><code>{ name = "", url = "" }</code></td><td>The app for “Open in …”. See <a href="#other-app">Open in another app</a>. <span class="d-new">after 0.7.1</span></td></tr>
+<tr id="app.show_in_dock"><td><code>show_in_dock</code></td><td><code>true</code></td><td>Show horin in the Dock. Off, it lives in the menu bar.</td></tr>
+<tr id="app.launch_at_login"><td><code>launch_at_login</code></td><td><code>false</code></td><td>Start horin when you log in.</td></tr>
+<tr id="app.global_shortcut"><td><code>global_shortcut</code></td><td><code>"Ctrl+Alt+Cmd+C"</code></td><td>Shows or hides the window from any app. Empty turns it off.</td></tr>
+<tr id="app.keep_window_alive"><td><code>keep_window_alive</code></td><td><code>false</code></td><td>Keep the hidden window in memory, so it opens instantly.</td></tr>
+<tr id="app.open_events_in"><td><code>open_events_in</code></td><td><code>{ name = "", url = "" }</code></td><td>The app for “Open in …”. See <a href="#other-app">Open in another app</a>. <span class="d-new">after 0.7.1</span></td></tr>
 </tbody></table></div>
 
 <h3 id="ref-ui">[ui]</h3>
 <div class="d-table d-ref"><table>
 <thead><tr><th>Key</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>theme</code></td><td><code>"horin"</code></td><td>The theme: <code>horin</code>, a bundled one or a file in <code>themes/</code>.</td></tr>
-<tr><td><code>mode</code></td><td><code>"system"</code></td><td><code>system</code>, <code>light</code> or <code>dark</code>.</td></tr>
-<tr><td><code>sidebar_visible</code></td><td><code>true</code></td><td>Show the sidebar.</td></tr>
-<tr><td><code>sidebar_width</code></td><td><code>232</code></td><td>Width of the sidebar.</td></tr>
-<tr><td><code>details_visible</code></td><td><code>true</code></td><td>Show the right pane.</td></tr>
-<tr><td><code>details_width</code></td><td><code>320</code></td><td>Width of the right pane, 260–480.</td></tr>
-<tr><td><code>show_upcoming</code></td><td><code>true</code></td><td>List upcoming events while none is selected.</td></tr>
-<tr><td><code>group_upcoming</code></td><td><code>true</code></td><td>Group them under Today, Tomorrow and so on.</td></tr>
-<tr><td><code>upcoming_side</code></td><td><code>"right"</code></td><td>Where upcoming events are: <code>right</code> or <code>left</code>.</td></tr>
-<tr><td><code>calendars_side</code></td><td><code>"left"</code></td><td>Where the calendar list is: <code>left</code> or <code>right</code>.</td></tr>
-<tr><td><code>today_style</code></td><td><code>"rounded"</code></td><td>Today’s marker: <code>rounded</code> or <code>circle</code>.</td></tr>
-<tr><td><code>time_zones</code></td><td><code>[]</code></td><td>World clocks, e.g. <code>["America/New_York", "San Francisco=America/Los_Angeles"]</code>.</td></tr>
-<tr><td><code>show_weather</code></td><td><code>false</code></td><td>Current weather in the sidebar.</td></tr>
-<tr><td><code>weather_unit</code></td><td><code>"system"</code></td><td><code>system</code>, <code>celsius</code> or <code>fahrenheit</code>.</td></tr>
-<tr><td><code>transparency</code></td><td><code>false</code></td><td>See-through window.</td></tr>
-<tr><td><code>zoom</code></td><td><code>100</code></td><td>Size of the whole interface in percent, 70–160.</td></tr>
-<tr><td><code>sidebar_text_size</code></td><td><code>100</code></td><td>Text in the side panes, in percent of <code>zoom</code>, 80–140.</td></tr>
-<tr><td><code>calendar_text_size</code></td><td><code>100</code></td><td>Text in the calendar, in percent of <code>zoom</code>, 80–140.</td></tr>
-<tr><td><code>show_shortcuts</code></td><td><code>true</code></td><td>List useful shortcuts in the right pane.</td></tr>
+<tr id="ui.theme"><td><code>theme</code></td><td><code>"horin"</code></td><td>The theme: <code>horin</code>, a bundled one or a file in <code>themes/</code>.</td></tr>
+<tr id="ui.mode"><td><code>mode</code></td><td><code>"system"</code></td><td><code>system</code>, <code>light</code> or <code>dark</code>.</td></tr>
+<tr id="ui.sidebar_visible"><td><code>sidebar_visible</code></td><td><code>true</code></td><td>Show the sidebar.</td></tr>
+<tr id="ui.sidebar_width"><td><code>sidebar_width</code></td><td><code>232</code></td><td>Width of the sidebar.</td></tr>
+<tr id="ui.details_visible"><td><code>details_visible</code></td><td><code>true</code></td><td>Show the right pane.</td></tr>
+<tr id="ui.details_width"><td><code>details_width</code></td><td><code>320</code></td><td>Width of the right pane, 260–480.</td></tr>
+<tr id="ui.show_upcoming"><td><code>show_upcoming</code></td><td><code>true</code></td><td>List upcoming events while none is selected.</td></tr>
+<tr id="ui.group_upcoming"><td><code>group_upcoming</code></td><td><code>true</code></td><td>Group them under Today, Tomorrow and so on.</td></tr>
+<tr id="ui.upcoming_side"><td><code>upcoming_side</code></td><td><code>"right"</code></td><td>Where upcoming events are: <code>right</code> or <code>left</code>.</td></tr>
+<tr id="ui.calendars_side"><td><code>calendars_side</code></td><td><code>"left"</code></td><td>Where the calendar list is: <code>left</code> or <code>right</code>.</td></tr>
+<tr id="ui.today_style"><td><code>today_style</code></td><td><code>"rounded"</code></td><td>Today’s marker: <code>rounded</code> or <code>circle</code>.</td></tr>
+<tr id="ui.time_zones"><td><code>time_zones</code></td><td><code>[]</code></td><td>World clocks, e.g. <code class="d-long">["America/New_York", "San Francisco=America/Los_Angeles"]</code>.</td></tr>
+<tr id="ui.show_weather"><td><code>show_weather</code></td><td><code>false</code></td><td>Current weather in the sidebar.</td></tr>
+<tr id="ui.weather_unit"><td><code>weather_unit</code></td><td><code>"system"</code></td><td><code>system</code>, <code>celsius</code> or <code>fahrenheit</code>.</td></tr>
+<tr id="ui.transparency"><td><code>transparency</code></td><td><code>false</code></td><td>See-through window.</td></tr>
+<tr id="ui.zoom"><td><code>zoom</code></td><td><code>100</code></td><td>Size of the whole interface in percent, 70–160.</td></tr>
+<tr id="ui.sidebar_text_size"><td><code>sidebar_text_size</code></td><td><code>100</code></td><td>Text in the side panes, in percent of <code>zoom</code>, 80–140.</td></tr>
+<tr id="ui.calendar_text_size"><td><code>calendar_text_size</code></td><td><code>100</code></td><td>Text in the calendar, in percent of <code>zoom</code>, 80–140.</td></tr>
+<tr id="ui.show_shortcuts"><td><code>show_shortcuts</code></td><td><code>true</code></td><td>List useful shortcuts in the right pane.</td></tr>
 </tbody></table></div>
 
 <h3 id="ref-view">[view]</h3>
 <div class="d-table d-ref"><table>
 <thead><tr><th>Key</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>default_view</code></td><td><code>"week"</code></td><td><code>day</code>, <code>week</code>, <code>month</code> or <code>year</code>. After the first launch, horin reopens the last view.</td></tr>
-<tr><td><code>first_day_of_week</code></td><td><code>"system"</code></td><td><code>system</code>, <code>monday</code>, <code>sunday</code> or <code>saturday</code>.</td></tr>
-<tr><td><code>time_format</code></td><td><code>"24h"</code></td><td><code>24h</code> or <code>12h</code> (AM/PM).</td></tr>
-<tr><td><code>date_format</code></td><td><code>"system"</code></td><td><code>system</code>, <code>YYYY-MM-DD</code>, <code>DD.MM.YYYY</code>, <code>DD/MM/YYYY</code>, <code>MM/DD/YYYY</code>, <code>D MMM YYYY</code> or <code>MMM D, YYYY</code>.</td></tr>
-<tr><td><code>show_weekends</code></td><td><code>true</code></td><td>Show Saturday and Sunday.</td></tr>
-<tr><td><code>show_week_numbers</code></td><td><code>false</code></td><td>Show ISO week numbers.</td></tr>
-<tr><td><code>show_declined</code></td><td><code>true</code></td><td>Show events you declined.</td></tr>
-<tr><td><code>week_layout</code></td><td><code>"week"</code></td><td><code>week</code>, or <code>centered</code> for three days before and after the chosen day.</td></tr>
-<tr><td><code>week_step</code></td><td><code>"week"</code></td><td>Arrows and swipes move Week view by a <code>week</code> or a <code>day</code>.</td></tr>
-<tr><td><code>expand_all_day</code></td><td><code>false</code></td><td>Show every all-day event instead of three rows.</td></tr>
-<tr><td><code>all_day_sort</code></td><td><code>"title"</code></td><td>Order of all-day events: <code>title</code> or <code>created</code>.</td></tr>
-<tr><td><code>day_start_hour</code></td><td><code>8</code></td><td>The hour the grid scrolls to when today isn’t shown.</td></tr>
-<tr><td><code>hour_height</code></td><td><code>48</code></td><td>Height of an hour in pixels.</td></tr>
-<tr><td><code>visible_hours</code></td><td><code>0</code></td><td>Fit this many hours in the window, 4–24. 0 uses <code>hour_height</code>.</td></tr>
-<tr><td><code>event_fill</code></td><td><code>0</code></td><td>Calendar color behind timed events in percent, 0–100. <span class="d-new">after 0.7.1</span></td></tr>
-<tr><td><code>past_event_opacity</code></td><td><code>60</code></td><td>Opacity of past events in percent, 20–100. <span class="d-new">after 0.7.1</span></td></tr>
-<tr><td><code>secondary_timezone</code></td><td><code>""</code></td><td>A second time zone beside the hours, e.g. <code>America/New_York</code>.</td></tr>
+<tr id="view.default_view"><td><code>default_view</code></td><td><code>"week"</code></td><td><code>day</code>, <code>week</code>, <code>month</code> or <code>year</code>. After the first launch, horin reopens the last view.</td></tr>
+<tr id="view.first_day_of_week"><td><code>first_day_of_week</code></td><td><code>"system"</code></td><td><code>system</code>, <code>monday</code>, <code>sunday</code> or <code>saturday</code>.</td></tr>
+<tr id="view.time_format"><td><code>time_format</code></td><td><code>"24h"</code></td><td><code>24h</code> or <code>12h</code> (AM/PM).</td></tr>
+<tr id="view.date_format"><td><code>date_format</code></td><td><code>"system"</code></td><td><code>system</code>, <code>YYYY-MM-DD</code>, <code>DD.MM.YYYY</code>, <code>DD/MM/YYYY</code>, <code>MM/DD/YYYY</code>, <code>D MMM YYYY</code> or <code>MMM D, YYYY</code>.</td></tr>
+<tr id="view.show_weekends"><td><code>show_weekends</code></td><td><code>true</code></td><td>Show Saturday and Sunday.</td></tr>
+<tr id="view.show_week_numbers"><td><code>show_week_numbers</code></td><td><code>false</code></td><td>Show ISO week numbers.</td></tr>
+<tr id="view.show_declined"><td><code>show_declined</code></td><td><code>true</code></td><td>Show events you declined.</td></tr>
+<tr id="view.week_layout"><td><code>week_layout</code></td><td><code>"week"</code></td><td><code>week</code>, or <code>centered</code> for three days before and after the chosen day.</td></tr>
+<tr id="view.week_step"><td><code>week_step</code></td><td><code>"week"</code></td><td>Arrows and swipes move Week view by a <code>week</code> or a <code>day</code>.</td></tr>
+<tr id="view.expand_all_day"><td><code>expand_all_day</code></td><td><code>false</code></td><td>Show every all-day event instead of three rows.</td></tr>
+<tr id="view.all_day_sort"><td><code>all_day_sort</code></td><td><code>"title"</code></td><td>Order of all-day events: <code>title</code> or <code>created</code>.</td></tr>
+<tr id="view.day_start_hour"><td><code>day_start_hour</code></td><td><code>8</code></td><td>The hour the grid scrolls to when today isn’t shown.</td></tr>
+<tr id="view.hour_height"><td><code>hour_height</code></td><td><code>48</code></td><td>Height of an hour in pixels.</td></tr>
+<tr id="view.visible_hours"><td><code>visible_hours</code></td><td><code>0</code></td><td>Fit this many hours in the window, 4–24. 0 uses <code>hour_height</code>.</td></tr>
+<tr id="view.event_fill"><td><code>event_fill</code></td><td><code>0</code></td><td>Calendar color behind timed events in percent, 0–100. <span class="d-new">after 0.7.1</span></td></tr>
+<tr id="view.past_event_opacity"><td><code>past_event_opacity</code></td><td><code>60</code></td><td>Opacity of past events in percent, 20–100. <span class="d-new">after 0.7.1</span></td></tr>
+<tr id="view.secondary_timezone"><td><code>secondary_timezone</code></td><td><code>""</code></td><td>A second time zone beside the hours, e.g. <code>America/New_York</code>.</td></tr>
 </tbody></table></div>
 
 <h3 id="ref-calendars">[calendars]</h3>
@@ -290,67 +304,68 @@ open_events_in = { name = "BusyCal", url = "busycalevent://find/{calendar}/{titl
 <div class="d-table d-ref"><table>
 <thead><tr><th>Key</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>hidden</code></td><td><code>[]</code></td><td>Calendars hidden in the sidebar.</td></tr>
-<tr><td><code>excluded</code></td><td><code>[]</code></td><td>Calendars turned off in Settings → Accounts.</td></tr>
-<tr><td><code>default</code></td><td><code>""</code></td><td>Calendar for new events. Empty uses the macOS default.</td></tr>
-<tr><td><code>busy_all_day</code></td><td><code>[]</code></td><td>Calendars whose all-day events block free time.</td></tr>
+<tr id="calendars.hidden"><td><code>hidden</code></td><td><code>[]</code></td><td>Calendars hidden in the sidebar.</td></tr>
+<tr id="calendars.excluded"><td><code>excluded</code></td><td><code>[]</code></td><td>Calendars turned off in Settings → Accounts.</td></tr>
+<tr id="calendars.default"><td><code>default</code></td><td><code>""</code></td><td>Calendar for new events. Empty uses the macOS default.</td></tr>
+<tr id="calendars.busy_all_day"><td><code>busy_all_day</code></td><td><code>[]</code></td><td>Calendars whose all-day events block free time.</td></tr>
 </tbody></table></div>
 
 <h3 id="ref-events">[events]</h3>
 <div class="d-table d-ref"><table>
 <thead><tr><th>Key</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>default_duration</code></td><td><code>30</code></td><td>Length of a new event in minutes.</td></tr>
-<tr><td><code>default_alert</code></td><td><code>10</code></td><td>Minutes before the start; <code>-1</code> for none.</td></tr>
-<tr><td><code>snap_minutes</code></td><td><code>15</code></td><td>Step for dragging and resizing, in minutes.</td></tr>
+<tr id="events.default_duration"><td><code>default_duration</code></td><td><code>30</code></td><td>Length of a new event in minutes.</td></tr>
+<tr id="events.default_alert"><td><code>default_alert</code></td><td><code>10</code></td><td>Minutes before the start; <code>-1</code> for none.</td></tr>
+<tr id="events.snap_minutes"><td><code>snap_minutes</code></td><td><code>15</code></td><td>Step for dragging and resizing, in minutes.</td></tr>
 </tbody></table></div>
 
 <h3 id="ref-menubar">[menubar]</h3>
 <div class="d-table d-ref"><table>
 <thead><tr><th>Key</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>style</code></td><td><code>"event_and_countdown"</code></td><td><code>event_and_countdown</code>, <code>countdown</code>, <code>icon</code> or <code>off</code>.</td></tr>
-<tr><td><code>calendars</code></td><td><code>[]</code></td><td>Calendar ids that count. Empty means those visible in the sidebar.</td></tr>
-<tr><td><code>max_title_length</code></td><td><code>24</code></td><td>Longer titles are shortened.</td></tr>
-<tr><td><code>soon_minutes</code></td><td><code>15</code></td><td>An event this close is shown even during another one.</td></tr>
-<tr><td><code>lookahead_hours</code></td><td><code>12</code></td><td>How far ahead to look for the next event.</td></tr>
-<tr><td><code>today_only</code></td><td><code>true</code></td><td>Only show today’s events.</td></tr>
-<tr><td><code>skip_free</code></td><td><code>false</code></td><td>Leave out events marked free.</td></tr>
+<tr id="menubar.style"><td><code>style</code></td><td><code>"event_and_countdown"</code></td><td><code>event_and_countdown</code>, <code>countdown</code>, <code>icon</code> or <code>off</code>.</td></tr>
+<tr id="menubar.calendars"><td><code>calendars</code></td><td><code>[]</code></td><td>Calendar ids that count. Empty means those visible in the sidebar.</td></tr>
+<tr id="menubar.max_title_length"><td><code>max_title_length</code></td><td><code>24</code></td><td>Longer titles are shortened.</td></tr>
+<tr id="menubar.soon_minutes"><td><code>soon_minutes</code></td><td><code>15</code></td><td>An event this close is shown even during another one.</td></tr>
+<tr id="menubar.lookahead_hours"><td><code>lookahead_hours</code></td><td><code>12</code></td><td>How far ahead to look for the next event.</td></tr>
+<tr id="menubar.today_only"><td><code>today_only</code></td><td><code>true</code></td><td>Only show today’s events.</td></tr>
+<tr id="menubar.skip_free"><td><code>skip_free</code></td><td><code>false</code></td><td>Leave out events marked free.</td></tr>
 </tbody></table></div>
 
 <h3 id="ref-mcp">[mcp]</h3>
 <div class="d-table d-ref"><table>
 <thead><tr><th>Key</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>enabled</code></td><td><code>false</code></td><td>Run the local server for AI agents.</td></tr>
-<tr><td><code>port</code></td><td><code>7387</code></td><td>Its port on 127.0.0.1.</td></tr>
-<tr><td><code>allow_changes</code></td><td><code>true</code></td><td>Let agents create, change and delete events.</td></tr>
-<tr><td><code>calendars</code></td><td><code>[]</code></td><td>Calendar ids agents can see. Empty means all.</td></tr>
+<tr id="mcp.enabled"><td><code>enabled</code></td><td><code>false</code></td><td>Run the local server for AI agents.</td></tr>
+<tr id="mcp.port"><td><code>port</code></td><td><code>7387</code></td><td>Its port on 127.0.0.1.</td></tr>
+<tr id="mcp.allow_changes"><td><code>allow_changes</code></td><td><code>true</code></td><td>Let agents create, change and delete events.</td></tr>
+<tr id="mcp.calendars"><td><code>calendars</code></td><td><code>[]</code></td><td>Calendar ids agents can see. Empty means all.</td></tr>
 </tbody></table></div>
 
 <h3 id="ref-other">Other sections</h3>
 <div class="d-table d-ref"><table>
 <thead><tr><th>Key</th><th>Default</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>[updates] check_automatically</code></td><td><code>true</code></td><td>Look for a new version once a day.</td></tr>
-<tr><td><code>[notifications] enabled</code></td><td><code>true</code></td><td>Show event alerts as notifications.</td></tr>
+<tr id="updates.check_automatically"><td><code>[updates] check_automatically</code></td><td><code>true</code></td><td>Look for a new version once a day.</td></tr>
+<tr id="notifications.enabled"><td><code>[notifications] enabled</code></td><td><code>true</code></td><td>Show event alerts as notifications.</td></tr>
 </tbody></table></div>
 
 <p><code>[window]</code> and <code>[session]</code> belong to horin: it saves the window’s position and the last view there.</p>
 
 <h2 id="troubleshooting">Troubleshooting</h2>
-<h3>No calendars show up</h3>
+<h3 id="no-calendars-show-up">No calendars show up</h3>
 <p>Check that horin has <a href="#access">calendar access</a> and that <strong>Calendars</strong> is on for your account in <strong>System Settings → Internet Accounts</strong>. If the calendars are in Apple’s Calendar but not in horin, look for a crossed-out eye in <strong>Settings → Accounts</strong>.</p>
-<h3>One calendar is missing</h3>
+<h3 id="one-calendar-is-missing">One calendar is missing</h3>
 <p>For Google, tick it in <a href="https://calendar.google.com/calendar/syncselect" target="_blank" rel="noopener">Google’s sync settings</a>. For other accounts, check whether Apple’s Calendar shows it. If it doesn’t, macOS isn’t syncing it.</p>
-<h3>New events arrive late</h3>
+<h3 id="new-events-arrive-late">New events arrive late</h3>
 <p>macOS decides when to sync. Press <kbd>⌘R</kbd> to ask for it now. To sync more often, open Apple’s Calendar, go to <strong>Settings → Accounts</strong> and change <strong>Refresh Calendars</strong>.</p>
-<h3>I can’t edit an event</h3>
+<h3 id="i-cant-edit-an-event">I can’t edit an event</h3>
 <p>Its calendar is probably <a href="#read-only">read-only</a>.</p>
-<h3>Alerts don’t appear</h3>
+<h3 id="alerts-dont-appear">Alerts don’t appear</h3>
 <p>Click <strong>Send Test Alert</strong> in <strong>Settings → Calendar</strong>. If nothing shows, allow notifications for horin in <strong>System Settings → Notifications</strong> and check that a Focus isn’t on.</p>
-<h3>Still stuck?</h3>
+<h3 id="still-stuck">Still stuck?</h3>
 <p><a href="https://github.com/pwittchen/horin/issues">Open an issue on GitHub</a> or <a href="mailto:piotr@wittchen.io">send an email</a>.</p>
+<p class="d-next"><a href="/docs/mcp/">Next: AI agents (MCP) →</a></p>
 <p class="d-edit"><a href="https://github.com/pwittchen/horin/edit/master/website/docs/index.html">Edit this page on GitHub</a></p>
     </main>
   </div>
@@ -372,11 +387,9 @@ open_events_in = { name = "BusyCal", url = "busycalevent://find/{calendar}/{titl
       <div class="footer-col">
         <p class="footer-title">Docs</p>
         <ul>
-          <li><a href="/docs/">Documentation</a></li>
-          <li><a href="/docs/#config-file">Configuration</a></li>
-          <li><a href="https://github.com/pwittchen/horin#readme">README</a></li>
-          <li><a href="https://github.com/pwittchen/horin/blob/master/docs/cli.md">Command line</a></li>
-          <li><a href="https://github.com/pwittchen/horin/blob/master/SPEC.md">Specification</a></li>
+          <li><a href="/docs/">Calendars &amp; settings</a></li>
+          <li><a href="/docs/mcp/">AI agents (MCP)</a></li>
+          <li><a href="/docs/cli/">Command line</a></li>
         </ul>
       </div>
       <div class="footer-col">

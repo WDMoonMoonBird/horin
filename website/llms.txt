@@ -34,6 +34,8 @@
 
 - Full description (features, MCP, CLI, shortcuts, config): /llms-full.txt
 - Docs (setting up calendars, every setting): https://horin.app/docs/
+- Docs, AI agents (MCP): https://horin.app/docs/mcp/
+- Docs, command line: https://horin.app/docs/cli/
 - Source: https://github.com/pwittchen/horin
 - README: https://raw.githubusercontent.com/pwittchen/horin/master/README.md
 - Specification: https://raw.githubusercontent.com/pwittchen/horin/master/SPEC.md
