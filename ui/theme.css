@@ -16,6 +16,9 @@
   --grid-line: color-mix(in srgb, var(--border) 60%, var(--bg));
   --now-line: var(--accent);
   --event-alpha: 18%;
+  /* `[view] event_fill` and `past_event_opacity`, set by applyConfig. */
+  --event-fill: 0%;
+  --past-opacity: 0.6;
   --hover: color-mix(in srgb, var(--text) 5%, transparent);
   --pill: color-mix(in srgb, var(--text) 8%, transparent);
   --bar-bg: color-mix(in srgb, var(--bg) 82%, transparent);
@@ -1420,21 +1423,30 @@ body.with-tz2 .gutter {
   font-size: calc(11px * var(--fs, 1));
   line-height: 1.25;
   color: var(--text);
-  /* Timed events: only the calendar-colored left border; the plain background hides the
-     hour lines behind the text. */
-  background: var(--bg);
+  /* Timed events: only the calendar-colored left border, unless `[view] event_fill` adds a
+     fill; the opaque background hides the hour lines behind the text. */
+  background: color-mix(in srgb, var(--cal) var(--event-fill), var(--bg));
   border-left: 3px solid var(--cal);
   /* Square corners, so the border is a clean straight bar. */
   border-radius: 0;
   z-index: 1;
 }
 
-.event.selected {
-  background: color-mix(in srgb, var(--cal) var(--event-alpha), var(--bg));
+/* Before the selected and ghost fills, which win over it. */
+.event.free {
+  background: color-mix(in srgb, var(--cal) calc(var(--event-fill) / 2), var(--bg));
 }
 
+/* Never lighter than the other events. */
+.event.selected,
 .event.ghost {
-  background: color-mix(in srgb, var(--cal) var(--event-alpha), var(--bg));
+  background: color-mix(in srgb, var(--cal) max(var(--event-alpha), var(--event-fill)), var(--bg));
+}
+
+/* Among filled events the fill alone doesn't mark the selected one. */
+.filled-events .event.selected {
+  outline: 1.5px solid var(--text);
+  outline-offset: -1px;
 }
 
 .event .title {
@@ -1484,7 +1496,7 @@ body.with-tz2 .gutter {
 .event.past,
 .bar.past,
 .chip.past {
-  opacity: 0.6;
+  opacity: var(--past-opacity);
 }
 
 .event.selected {

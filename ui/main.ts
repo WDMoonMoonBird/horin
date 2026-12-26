@@ -1369,6 +1369,9 @@ function applyConfig(cfg: Config, previous: Config | null): void {
   if (!cfg.view.visible_hours) root.style.setProperty("--hour", `${cfg.view.hour_height}px`);
   root.style.setProperty("--text-sidebar", String(cfg.ui.sidebar_text_size / 100));
   root.style.setProperty("--text-calendar", String(cfg.ui.calendar_text_size / 100));
+  root.style.setProperty("--event-fill", `${cfg.view.event_fill}%`);
+  root.style.setProperty("--past-opacity", String(cfg.view.past_event_opacity / 100));
+  root.classList.toggle("filled-events", cfg.view.event_fill > 0);
   root.style.setProperty("--sidebar-width", `${cfg.ui.sidebar_width}px`);
   root.style.setProperty("--details-width", `${cfg.ui.details_width}px`);
   root.dataset.today = cfg.ui.today_style;

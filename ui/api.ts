@@ -29,6 +29,10 @@ export interface Config {
     hour_height: number;
     /** Hours the Day and Week views fit in their height (4–24); 0: `hour_height` instead. */
     visible_hours: number;
+    /** Calendar color behind timed events, in percent (0–100); 0: none. */
+    event_fill: number;
+    /** Opacity of past events, in percent (20–100). */
+    past_event_opacity: number;
     secondary_timezone: string;
   };
   calendars: { hidden: string[]; excluded: string[]; default: string; busy_all_day: string[] };

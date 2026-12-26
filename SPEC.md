@@ -321,7 +321,12 @@ Floating panel in the kayet style: centred near the top, fuzzy-filtered list. It
   in `--text-muted` 10px. Blocks shorter than 30 min show title and time on one line.
   Overlapping events are laid out in columns (each cluster gets its column count from its
   widest overlap, and blocks expand right when the column next to them is free).
-- Past events are rendered at 60% opacity.
+- **Event fill:** `[view] event_fill` (Settings → Appearance, 0–100, 0 by default) fills timed
+  events with that percentage of the calendar color, mixed into `--bg` so it stays opaque. The
+  selected event then also gets the 1.5px `--text` outline of chips and bars, and its fill is
+  never lighter than the others'.
+- Past events are rendered at 60% opacity; `[view] past_event_opacity` (Settings → Appearance,
+  20–100) changes it in every view, and 100 doesn't fade them.
 - **Day view** is the same grid with one column, plus the details panel shown for the selected
   event (or the next one).
 
@@ -342,11 +347,11 @@ month's name opens Month view. `J` / `K` move by a year.
 ### 6.4 Event states
 | State                          | Rendering                                                   |
 |--------------------------------|-------------------------------------------------------------|
-| Selected                       | tinted fill (1.5px `--text` outline on chips and bars), details shown |
+| Selected                       | tinted fill (1.5px `--text` outline on chips and bars, and on timed events with `event_fill`), details shown |
 | Declined by me                 | title struck through, 40% opacity (hidden if `[view] show_declined = false`) |
 | Invitation pending (needs reply) | dashed left border, calendar-color title                   |
 | Tentative / maybe              | dotted left border (hatched fill on all-day bars)            |
-| Free (availability)            | left border at half alpha (fill at half alpha on bars)       |
+| Free (availability)            | left border at half alpha (fill at half alpha)               |
 | Cancelled                      | struck through                                              |
 | Read-only calendar             | normal look; no drag handles                                 |
 
@@ -618,6 +623,8 @@ all_day_sort = "title"         # all-day events of the same day and length: "tit
 day_start_hour = 8
 hour_height = 48
 visible_hours = 0              # hours the Day and Week views fit in their height (4–24); 0 = use hour_height
+event_fill = 0                 # calendar color behind timed events, in percent (0–100); 0 = none
+past_event_opacity = 60        # percent (20–100); 100 = past events are not faded
 secondary_timezone = ""        # IANA name, e.g. "America/New_York"; empty = off
 
 [calendars]

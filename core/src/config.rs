@@ -156,12 +156,23 @@ pub struct ViewConfig {
     /// How many hours the Day and Week views fit in their height (4–24); 0 = off, the hours
     /// are `hour_height` tall.
     pub visible_hours: u32,
+    /// How much of the calendar color fills timed events in the Day and Week views, in percent
+    /// (0–100); 0 = no fill.
+    pub event_fill: u32,
+    /// Opacity of past events, in percent (20–100); 100 = not faded.
+    pub past_event_opacity: u32,
     /// IANA name; empty = off.
     pub secondary_timezone: String,
 }
 
 /// The values `[view] visible_hours` takes besides 0 (off).
 pub const VISIBLE_HOURS: std::ops::RangeInclusive<u32> = 4..=24;
+
+/// The most `[view] event_fill` takes, in percent.
+pub const EVENT_FILL_MAX: u32 = 100;
+
+/// The values `[view] past_event_opacity` takes, in percent.
+pub const PAST_EVENT_OPACITY: std::ops::RangeInclusive<u32> = 20..=100;
 
 impl Default for ViewConfig {
     fn default() -> Self {
@@ -180,6 +191,8 @@ impl Default for ViewConfig {
             day_start_hour: 8,
             hour_height: 48,
             visible_hours: 0,
+            event_fill: 0,
+            past_event_opacity: 60,
             secondary_timezone: String::new(),
         }
     }
@@ -408,6 +421,11 @@ pub fn parse(text: &str) -> Result<Config, toml::de::Error> {
             .visible_hours
             .clamp(*VISIBLE_HOURS.start(), *VISIBLE_HOURS.end());
     }
+    cfg.view.event_fill = cfg.view.event_fill.min(EVENT_FILL_MAX);
+    cfg.view.past_event_opacity = cfg
+        .view
+        .past_event_opacity
+        .clamp(*PAST_EVENT_OPACITY.start(), *PAST_EVENT_OPACITY.end());
     Ok(cfg)
 }
 
@@ -615,6 +633,19 @@ mod tests {
                 .visible_hours,
             24
         );
+    }
+
+    #[test]
+    fn event_fill_and_past_opacity_keep_the_plain_look_and_clamp() {
+        let cfg = Config::default();
+        assert_eq!(cfg.view.event_fill, 0);
+        assert_eq!(cfg.view.past_event_opacity, 60);
+        let odd = parse("[view]\nevent_fill = 300\npast_event_opacity = 0\n").unwrap();
+        assert_eq!(odd.view.event_fill, 100);
+        assert_eq!(odd.view.past_event_opacity, 20);
+        let set = parse("[view]\nevent_fill = 15\npast_event_opacity = 100\n").unwrap();
+        assert_eq!(set.view.event_fill, 15);
+        assert_eq!(set.view.past_event_opacity, 100);
     }
 
     #[test]

@@ -339,6 +339,8 @@ export class Settings {
         (c, v) => (c.view.visible_hours = Number(v)),
       ),
       this.hourHeight(),
+      this.number("Event fill (%)", { min: 0, max: 100, step: 5 }, (c) => c.view.event_fill, (c, v) => (c.view.event_fill = v)),
+      this.number("Past event opacity (%)", { min: 20, max: 100, step: 5 }, (c) => c.view.past_event_opacity, (c, v) => (c.view.past_event_opacity = v)),
       this.fileNote(),
     ];
   }
@@ -922,6 +924,8 @@ export const HINTS: Record<string, string> = {
   "Today marker": "The shape that marks today's date.",
   "Visible hours": "Fit this many hours into the height of the Day and Week views; the hours grow and shrink with the window. View → Taller Hours (⌘⌥=) and Shorter Hours (⌘⌥−) show one fewer or one more. Off, every hour is as tall as the hour height.",
   "Hour height (px)": "How tall one hour is in the Day and Week views. View → Taller Hours (⌘⌥=) and Shorter Hours (⌘⌥−) change it too. Not used while Visible hours is on.",
+  "Event fill (%)": "How much of the calendar color fills timed events in the Day and Week views. At 0 they only have the colored bar on the left; 15–25 makes them stand out and keeps the text easy to read.",
+  "Past event opacity (%)": "How visible events that are over stay, in every view. At 100 they look like the others; lower values fade them more.",
   // Calendar
   "Default view": "The view horin opens with the first time. After that it reopens the view you used last.",
   "First day of week": "The day weeks start on. System follows the Mac's region.",
