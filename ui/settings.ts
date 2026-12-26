@@ -2,6 +2,7 @@
 // right away. Tabs: General, Appearance, Calendar, Menu Bar, MCP, Terminal, Accounts.
 
 import { api, message, type Config, type LocationAccess, type McpClientKind, type McpInfo, type MenubarStyle } from "./api";
+import { validEventUrl } from "./calendar-app";
 import { confirm } from "./dialog";
 import { DEFAULT_ALERT_CHOICES } from "./alerts";
 import { Dropdown, type DropdownOption } from "./dropdown";
@@ -438,6 +439,14 @@ export class Settings {
         : []),
       this.duration(),
       this.defaultAlert(),
+      this.text("Open events in", "Calendar", (c) => c.app.open_events_in.name, (c, v) => (c.app.open_events_in.name = v)),
+      this.text(
+        "Open events with URL",
+        "e.g. busycalevent://find/{calendar}/{title}/{datetime}",
+        (c) => c.app.open_events_in.url,
+        (c, v) => (c.app.open_events_in.url = v),
+        validEventUrl,
+      ),
       this.toggle("Show notifications for event alerts", (c) => c.notifications.enabled, (c, v) => (c.notifications.enabled = v)),
       this.calendarFilter(
         "All-day events block free time",
@@ -943,6 +952,9 @@ export const HINTS: Record<string, string> = {
   "Default calendar": "The calendar new events go to.",
   "Default duration (min)": "How long a new event is, unless you drag out its time.",
   "Default alert": "The alert new events get. Send Test Alert shows what one looks like.",
+  "Open events in": "The name of the calendar app that “Open in …” in an event's menu and the command palette opens. Used together with the URL below.",
+  "Open events with URL":
+    "The URL that shows an event in that app. {calendar}, {title}, {date} and {datetime} are filled in from the event. Leave empty to use Calendar.",
   "Show notifications for event alerts": "Show each event's alerts as macOS notifications when they come due.",
   "All-day events block free time":
     "Finding free time (horin free, or an AI client over MCP) skips all-day events such as birthdays. All-day events in the calendars chosen here, such as holidays or time off, take up their whole day instead.",

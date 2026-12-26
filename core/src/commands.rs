@@ -344,7 +344,6 @@ pub async fn search_places(app: AppHandle, query: String) -> CmdResult<Vec<crate
     crate::places::search(&app, &query).await
 }
 
-/// Opens the event in Calendar.app (`ical://`), falling back to showing its day there.
 /// The weather where the Mac is, for the sidebar; `unit` is "system" | "celsius" | "fahrenheit".
 #[tauri::command]
 pub async fn weather(app: AppHandle, unit: String) -> crate::weather::Report {
@@ -358,11 +357,55 @@ pub async fn location_access(app: AppHandle, ask: bool) -> crate::weather::Acces
     crate::weather::location_access(&app, ask).await
 }
 
+/// `[app] open_events_in` filled in for `event`: `{calendar}`, `{title}`, `{date}`
+/// (`2026-12-24`) and `{datetime}` (`2026-12-24T09:30:00+0100`; only the date for all-day
+/// events), percent-encoded. None when the template isn't the URL of an app.
+fn event_url(template: &str, event: &Event) -> Option<String> {
+    let template = template.trim();
+    let (scheme, _) = template.split_once(':')?;
+    let valid = scheme.starts_with(|c: char| c.is_ascii_alphabetic())
+        && scheme
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'));
+    if !valid || scheme.eq_ignore_ascii_case("file") {
+        return None;
+    }
+    let date = clock::format_date(clock::local_date(event.start));
+    let datetime = if event.all_day {
+        date.clone()
+    } else {
+        chrono::DateTime::from_timestamp_millis(event.start)?
+            .with_timezone(&chrono::Local)
+            .format("%Y-%m-%dT%H:%M:%S%z")
+            .to_string()
+    };
+    // Encoded values have no braces, so a title like "{date}" isn't filled in again.
+    Some(
+        template
+            .replace("{calendar}", &percent_encode(&event.calendar))
+            .replace("{title}", &percent_encode(&event.title))
+            .replace("{datetime}", &percent_encode(&datetime))
+            .replace("{date}", &percent_encode(&date)),
+    )
+}
+
+/// Opens the event in the app of `[app] open_events_in`; by default in Calendar.app
+/// (`ical://`), falling back to showing its day there.
 #[tauri::command]
 pub async fn open_in_calendar(app: AppHandle, id: String) -> CmdResult<()> {
     let event = actions::event(&app, &id)
         .await?
         .ok_or_else(|| "That event no longer exists.".to_owned())?;
+    let other = app.state::<AppState>().config().app.open_events_in;
+    if !other.url.trim().is_empty() {
+        let name = match other.name.trim() {
+            "" => "the calendar app",
+            name => name,
+        };
+        let url = event_url(&other.url, &event)
+            .ok_or_else(|| format!("The URL for {name} in Settings isn't valid."))?;
+        return open(&url).map_err(|_| format!("Couldn't open {name}. Is it installed?"));
+    }
     let (item, _) = crate::eventkit::convert::parse_id(&id).ok_or("invalid id")?;
     if open(&format!(
         "ical://ekevent/{}?method=show&options=more",
@@ -673,6 +716,40 @@ mod tests {
         assert!(!allowed_url("file:///etc/passwd"));
         assert!(!allowed_url("javascript:alert(1)"));
         assert!(!allowed_url("/Applications/Calculator.app"));
+    }
+
+    #[test]
+    fn event_urls_are_filled_in() {
+        let mut e = crate::model::tests_support::event();
+        e.title = "Lunch / {date} & more".into();
+        e.calendar = "Work".into();
+        e.start = clock::midnight(clock::parse_date("2026-12-24").unwrap()) + 9 * clock::HOUR;
+        e.all_day = false;
+        assert_eq!(
+            event_url("busycalevent://find/{calendar}/{title}/{date}", &e).unwrap(),
+            "busycalevent://find/Work/Lunch%20%2F%20%7Bdate%7D%20%26%20more/2026-12-24"
+        );
+        // The offset after it depends on the machine's time zone.
+        let timed = event_url("x-cal:{datetime}", &e).unwrap();
+        assert!(
+            timed.starts_with("x-cal:2026-12-24T09%3A00%3A00"),
+            "{timed}"
+        );
+        e.all_day = true;
+        assert_eq!(
+            event_url("x-cal:{datetime}", &e).unwrap(),
+            "x-cal:2026-12-24"
+        );
+        for bad in [
+            "",
+            "BusyCal",
+            "/Applications/{title}",
+            "file:///{title}",
+            "{title}:x",
+            "-a:x",
+        ] {
+            assert_eq!(event_url(bad, &e), None, "{bad}");
+        }
     }
 
     #[test]

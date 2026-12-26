@@ -17,6 +17,7 @@ import {
   type View,
 } from "./api";
 import { About, changelogStartupAction, WhatsNew } from "./about";
+import { openInLabel } from "./calendar-app";
 import { handleMenu, showMenu } from "./context";
 import { CreatePopover } from "./create";
 import { Details } from "./details";
@@ -640,6 +641,11 @@ function eventDetailsText(e: CalEvent): string {
   return [e.title || "(No title)", formatWhen(e), e.location, e.conference ?? e.url].filter(Boolean).join("\n");
 }
 
+/** Shows the event in Calendar.app or the app of `[app] open_events_in`. */
+function openInCalendar(e: CalEvent): void {
+  void api.openInCalendar(e.id).catch((x) => toast(message(x)));
+}
+
 function eventMenu(id: string): void {
   const e = state.events.get(id);
   if (!e) return;
@@ -647,7 +653,7 @@ function eventMenu(id: string): void {
   const link = e.conference ?? (e.url || null);
   showMenu([
     ...(e.conference ? [{ label: "Join", action: () => void api.join(e.conference!) }] : []),
-    { label: "Open in Calendar", action: () => void api.openInCalendar(e.id).catch((x) => toast(message(x))) },
+    { label: openInLabel(state.cfg), action: () => openInCalendar(e) },
     { label: "Duplicate", action: () => void duplicate(e) },
     null,
     { label: "Copy Link", enabled: !!link, action: () => void navigator.clipboard.writeText(link ?? "") },
@@ -850,6 +856,8 @@ function commandItems(): PaletteItem[] {
     ["settings", "Settings…", "⌘,"],
     ["menubar", "Menu Bar Style…"],
     ["join", "Join Meeting", "⌘J"],
+    // Acts on the selected event, so it's only there with one.
+    ...(selectedEvent() ? [["open-in-calendar", openInLabel(state.cfg)] as [string, string]] : []),
     ["undo", "Undo", "⌘Z"],
     ["redo", "Redo", "⌘⇧Z"],
     ["mcp", "MCP Server Settings…"],
@@ -1100,6 +1108,11 @@ function command(id: string): void {
     case "delete-event": {
       const e = selectedEvent();
       if (e) void deleteEvent(e);
+      break;
+    }
+    case "open-in-calendar": {
+      const e = selectedEvent();
+      if (e) openInCalendar(e);
       break;
     }
     case "duplicate-event": {

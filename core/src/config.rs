@@ -30,6 +30,19 @@ pub struct AppConfig {
     pub global_shortcut: String,
     /// Keep the main web view alive while the window is hidden (SPEC.md §14).
     pub keep_window_alive: bool,
+    /// The app that `Open in …` shows an event in (SPEC.md §8.4).
+    pub open_events_in: OpenEventsIn,
+}
+
+/// A calendar app other than Calendar.app, reached through its URL scheme.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct OpenEventsIn {
+    /// The app's name, for the menu item: `Open in <name>`.
+    pub name: String,
+    /// The URL to open, with `{calendar}`, `{title}`, `{date}` and `{datetime}` filled in from
+    /// the event; empty = Calendar.app.
+    pub url: String,
 }
 
 impl Default for AppConfig {
@@ -39,6 +52,7 @@ impl Default for AppConfig {
             launch_at_login: false,
             global_shortcut: "Ctrl+Alt+Cmd+C".into(),
             keep_window_alive: false,
+            open_events_in: OpenEventsIn::default(),
         }
     }
 }
@@ -646,6 +660,20 @@ mod tests {
         let set = parse("[view]\nevent_fill = 15\npast_event_opacity = 100\n").unwrap();
         assert_eq!(set.view.event_fill, 15);
         assert_eq!(set.view.past_event_opacity, 100);
+    }
+
+    #[test]
+    fn open_events_in_is_calendar_app_unless_set() {
+        assert_eq!(Config::default().app.open_events_in.url, "");
+        let cfg = parse(
+            "[app]\nopen_events_in = { name = \"BusyCal\", url = \"busycalevent://date/{date}\" }\n",
+        )
+        .unwrap();
+        assert_eq!(cfg.app.open_events_in.name, "BusyCal");
+        assert_eq!(cfg.app.open_events_in.url, "busycalevent://date/{date}");
+        // The rest of the table and its written form still parse.
+        assert!(cfg.app.show_in_dock);
+        assert_eq!(parse(&toml::to_string_pretty(&cfg).unwrap()).unwrap(), cfg);
     }
 
     #[test]

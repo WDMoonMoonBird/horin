@@ -262,7 +262,7 @@ the calendar list at the top of the right pane.
 
 ### 5.3 Command palette (`⌘K`)
 Floating panel in the kayet style: centred near the top, fuzzy-filtered list. It contains:
-- **Actions:** New Event, Go to Today, Go to Date… (accepts `dec 24`, `2026-12-24`, `+3d`,
+- **Actions:** New Event, Open in Calendar (while an event is selected; see 8.4), Go to Today, Go to Date… (accepts `dec 24`, `2026-12-24`, `+3d`,
   `next mon`), Day / Week / Month / Year view, Toggle Sidebar, Refresh, Switch Theme…, Switch
   Appearance…, Settings…, Menu Bar Style…, Toggle Weather, Show / Hide calendar `<name>`.
 - **Event search:** typing at least 2 characters also searches event titles, locations and
@@ -368,7 +368,7 @@ month's name opens Month view. `J` / `K` move by a year.
   (`calendar.google.com/calendar/event?eid=…`, the id from the UID plus the instance for a
   repeating event); anything else opens that day (`/calendar/r/day/Y/M/D`), with `authuser` set
   to the account. Then `Duplicate`, and `Delete` (writable only) in dimmed red. `Open in Calendar` (opens
-  the event in Calendar.app via `ical://` / AppleScript fallback) is in the event's context menu.
+  the event in Calendar.app via `ical://` / AppleScript fallback, or in another app, see 8.4) is in the event's context menu.
 - `Esc` or clicking empty grid space closes it.
 
 ## 7. Menu Bar Item
@@ -514,6 +514,19 @@ block stays in the grid behind it). Every field is in view, each with a label:
 `Join` (when available) · `Open in Calendar` · `Duplicate` · `Copy Link` (conference / URL) ·
 `Copy Event Details` (title, time, location, link as plain text) · `Delete`.
 
+`Open in Calendar` shows the event in Calendar.app. Another calendar app with a URL scheme can
+take its place with `[app] open_events_in` (Settings → Calendar), e.g. to add guests or a meeting
+link there; the item then reads `Open in <name>`:
+
+```toml
+open_events_in = { name = "BusyCal", url = "busycalevent://find/{calendar}/{title}/{datetime}" }
+```
+
+`{calendar}`, `{title}`, `{date}` (`2026-12-24`) and `{datetime}` (`2026-12-24T09:30:00+0100`,
+only the date for all-day events) are filled in percent-encoded. An empty `url` means
+Calendar.app; `file:` URLs and text without a scheme are refused. Apps that look events up by
+title and date, as BusyCal does, may pick the wrong one of several with the same name.
+
 ### 8.5 Notifications
 - Each event's alerts (its EventKit alarms, whoever set them) are shown as macOS notifications
   when they come due: the title, then "In 10 minutes · 14:00–15:00" ("Now", "Started 5 minutes
@@ -586,6 +599,7 @@ Location: `~/.horin/config.toml`. Missing file or keys → defaults, written bac
 show_in_dock = true
 launch_at_login = false        # via SMAppService (tauri-plugin-autostart)
 global_shortcut = "Ctrl+Alt+Cmd+C"
+open_events_in = { name = "", url = "" }  # app for "Open in …" (8.4); empty url = Calendar.app
 
 [ui]
 theme = "horin"
