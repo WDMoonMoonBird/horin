@@ -58,6 +58,8 @@ to install it. `Check for Updates…` in the app menu checks right away. If you 
 - `~/.horin/config.toml` (or [`~/.config/horin`](#config-folder)), applied live; a Settings window
   over the same file
 - 17 bundled themes, light and dark modes following the system
+- UI language setting (`system | en | zh-CN`) following macOS by default, backed by shared
+  `locales/` catalogs with English as the fallback
 
 The full behaviour is specified in [SPEC.md](SPEC.md).
 

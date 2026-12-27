@@ -7,6 +7,7 @@ import { confirm } from "./dialog";
 import { DEFAULT_ALERT_CHOICES } from "./alerts";
 import { Dropdown, type DropdownOption } from "./dropdown";
 import { icons } from "./icons";
+import { t } from "./i18n";
 import { el, state, writableCalendars } from "./state";
 import { effectiveMode, isLegacyTheme } from "./theme";
 import { addDays, formatDay, formatTime, sameDay } from "./time";
@@ -137,6 +138,11 @@ export class Settings {
     if (tab === "MCP" && this.mcpReload) void this.mcpReload();
     else if (tab === "General" && this.updatesReload) void this.updatesReload();
     else this.draw();
+  }
+
+  /** Refreshes labels after the UI language changed. */
+  relabel(): void {
+    if (this.open) this.draw();
   }
 
   private draw(): void {
@@ -275,6 +281,16 @@ export class Settings {
         ],
         (c) => effectiveMode(c.ui.theme, c.ui.mode),
         (c, v) => (c.ui.mode = v as Config["ui"]["mode"]),
+      ),
+      this.select(
+        t("settings.appearance.language"),
+        [
+          ["system", t("settings.appearance.language.system")],
+          ["en", t("settings.appearance.language.en")],
+          ["zh-CN", t("settings.appearance.language.zh_cn")],
+        ],
+        (c) => c.ui.language,
+        (c, v) => (c.ui.language = v as Config["ui"]["language"]),
       ),
       this.select(
         "Text size",

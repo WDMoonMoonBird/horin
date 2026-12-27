@@ -24,6 +24,7 @@ import { CreatePopover } from "./create";
 import { Details } from "./details";
 import { askSpan, confirm, notify } from "./dialog";
 import { icons } from "./icons";
+import { setLanguage, setSystemLocale } from "./i18n";
 import { MiniMonth } from "./minimonth";
 import { Palette, type PaletteItem } from "./palette";
 import { Segmented } from "./segmented";
@@ -1428,6 +1429,7 @@ function detectScrollbars(): void {
 
 function applyConfig(cfg: Config, previous: Config | null): void {
   state.cfg = cfg;
+  setLanguage(cfg.ui.language);
   applyPrefs(cfg);
   const root = document.documentElement;
   // Before the grid is first drawn there is nothing to fit; drawing it does that then.
@@ -1471,6 +1473,7 @@ function applyConfig(cfg: Config, previous: Config | null): void {
   // The week starts where the settings put it again, and the all-day lane follows its setting.
   if (changed((c) => [c.view.first_day_of_week, c.view.week_layout])) state.lead = null;
   if (changed((c) => c.view.expand_all_day)) timeGrid.resetLane();
+  if (changed((c) => c.ui.language)) settings.relabel();
   settings.sync();
   void render();
 }
@@ -1656,6 +1659,7 @@ async function boot(): Promise<void> {
   detectScrollbars();
   const b = await api.boot();
   setLocale(b.locale);
+  setSystemLocale(b.locale);
   state.version = b.version;
   state.timeZone = b.time_zone;
   state.configDir = b.config_dir;
