@@ -309,7 +309,8 @@ Floating panel in the kayet style: centred near the top, fuzzy-filtered list. It
 - Time grid from 00:00 to 24:00. The hour height is configurable (default 48px; `⌘⌥+` /
   `⌘⌥-` change it between 32 and 96px). On open the grid scrolls so that the current time sits roughly a
   third of the way down. Going to a date in another week scrolls to `[view] day_start_hour`
-  (default 8); moving with the arrows or a swipe keeps the scroll offset.
+  (default 8); moving with the arrows or a swipe keeps the scroll offset. In a window taller
+  than the whole day at that height, the hours grow so that the grid fills it.
 - **All-day lane** above the grid: multi-day bars span days, up to 3 rows, then "+N more"
   expands the lane. `[view] expand_all_day = true` shows every row from the start. Bars are
   placed by first day, longer ones first; those that start together and last as long are in
@@ -656,7 +657,7 @@ week_step = "week"             # arrows and swipe move Week view by a "week" | "
 expand_all_day = false         # show every row of the all-day lane instead of 3 and "+N more"
 all_day_sort = "title"         # all-day events of the same day and length: "title" (alphabetical) | "created" (oldest first)
 day_start_hour = 8
-hour_height = 48
+hour_height = 48               # px; more when the whole day would not fill the window
 visible_hours = 0              # hours the Day and Week views fit in their height (4–24); 0 = use hour_height
 event_fill = 0                 # calendar color behind timed events, in percent (0–100); 0 = none
 past_event_opacity = 60        # percent (20–100); 100 = past events are not faded

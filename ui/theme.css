@@ -1382,8 +1382,16 @@ body.with-tz2 .gutter {
   flex: 1;
   position: relative;
   min-width: 0;
-  background-image: linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 100% var(--hour);
+}
+
+/* Placed one by one like the events: WebKit rounds the size of a repeated background to whole
+   pixels, so with a fractional hour height its lines would drift away from the hours. */
+.hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--grid-line);
 }
 
 .col {

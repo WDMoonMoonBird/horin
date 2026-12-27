@@ -1248,14 +1248,19 @@ function zoom(by: number): void {
     zoomTimer = window.setTimeout(() => settings_change((c) => (c.view.visible_hours = hours)), 400);
     return;
   }
-  const current = state.cfg.view.hour_height;
-  const next = by === 0 ? 48 : Math.max(32, Math.min(96, current + by));
-  if (next === current) return;
+  // In a tall window the hours can be taller than set, to fill it: zooming starts from what
+  // is shown, and can't make them smaller than that.
+  const set = state.cfg.view.hour_height;
+  const fill = timeGrid.fillHeight;
+  const current = Math.max(set, fill);
+  if ((by < 0 && set <= fill) || (by > 0 && current >= 96)) return;
+  const next = by === 0 ? 48 : Math.max(32, Math.min(96, Math.round(current) + by));
+  if (next === set) return;
   const scroller = els.view.querySelector<HTMLElement>(".scroller");
   const center = scroller ? (scroller.scrollTop + scroller.clientHeight / 2) / current : 0;
   state.cfg.view.hour_height = next;
-  document.documentElement.style.setProperty("--hour", `${next}px`);
-  if (scroller) scroller.scrollTop = center * next - scroller.clientHeight / 2;
+  timeGrid.fitHours();
+  if (scroller) scroller.scrollTop = center * Math.max(next, fill) - scroller.clientHeight / 2;
   window.clearTimeout(zoomTimer);
   zoomTimer = window.setTimeout(() => settings_change((c) => (c.view.hour_height = next)), 400);
 }
@@ -1425,8 +1430,8 @@ function applyConfig(cfg: Config, previous: Config | null): void {
   state.cfg = cfg;
   applyPrefs(cfg);
   const root = document.documentElement;
-  // With `visible_hours` the time grid sizes the hours to its height (TimeGrid.fitHours).
-  if (!cfg.view.visible_hours) root.style.setProperty("--hour", `${cfg.view.hour_height}px`);
+  // Before the grid is first drawn there is nothing to fit; drawing it does that then.
+  timeGrid.fitHours();
   root.style.setProperty("--text-sidebar", String(cfg.ui.sidebar_text_size / 100));
   root.style.setProperty("--text-calendar", String(cfg.ui.calendar_text_size / 100));
   root.style.setProperty("--event-fill", `${cfg.view.event_fill}%`);

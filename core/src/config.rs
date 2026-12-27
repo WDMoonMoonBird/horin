@@ -167,6 +167,7 @@ pub struct ViewConfig {
     /// (default, alphabetical) | "created" (oldest first).
     pub all_day_sort: String,
     pub day_start_hour: u32,
+    /// In pixels; the hours are taller when the whole day would not fill the window.
     pub hour_height: u32,
     /// How many hours the Day and Week views fit in their height (4–24); 0 = off, the hours
     /// are `hour_height` tall.

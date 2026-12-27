@@ -13,7 +13,7 @@ import { defaultAlerts, nextAlert } from "./alerts";
 import { eventClasses, period, state, step, stepDay } from "./state";
 import { isoDate, prefs, whenLines } from "./time";
 import { updateStatusText } from "./settings";
-import { shiftDays } from "./views/week";
+import { hourHeight, shiftDays } from "./views/week";
 import { heat } from "./views/year";
 
 function event(over: Partial<CalEvent> = {}): CalEvent {
@@ -127,6 +127,19 @@ describe("periods", () => {
 
   it("shades busier days more in Year view", () => {
     expect([0, 1, 2, 3, 4, 5, 6, 20].map(heat)).toEqual([0, 1, 2, 2, 3, 3, 4, 4]);
+  });
+});
+
+describe("hour height", () => {
+  it("is as set, or taller to fill a tall window", () => {
+    expect(hourHeight({ hour_height: 48, visible_hours: 0 }, 800 / 24)).toBe(48);
+    expect(hourHeight({ hour_height: 48, visible_hours: 0 }, 1680 / 24)).toBe(70);
+    expect(hourHeight({ hour_height: 96, visible_hours: 0 }, 1680 / 24)).toBe(96);
+  });
+
+  it("fits the visible hours", () => {
+    expect(hourHeight({ hour_height: 48, visible_hours: 10 }, 800 / 24)).toBeCloseTo(80);
+    expect(hourHeight({ hour_height: 48, visible_hours: 24 }, 240 / 24)).toBe(16);
   });
 });
 

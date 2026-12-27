@@ -1,7 +1,7 @@
 // Week and Day views (SPEC.md §6.2): the time grid, the all-day lane and the now line, plus
 // the pointer interactions on them (create by drag or click, move, resize).
 
-import type { Bar, Block, CalEvent, RangeView } from "../api";
+import type { Bar, Block, CalEvent, Config, RangeView } from "../api";
 import { el, eventClasses, state, titleNode, type Period } from "../state";
 import {
   addDays,
@@ -101,17 +101,22 @@ export class TimeGrid {
     this.root.style.setProperty("--scrollbar", `${Math.max(0, width)}px`);
   }
 
-  /** With `[view] visible_hours`, makes the hours as tall as it takes for that many to fill
-   *  the grid's height, keeping the hour at the top of the grid in place. */
+  /** The hour height at which the whole day exactly fills the grid's height; 0 while the
+   *  grid isn't shown. */
+  get fillHeight(): number {
+    return this.scroller?.isConnected ? this.scroller.clientHeight / 24 : 0;
+  }
+
+  /** Sizes the hours to the grid's height (see `hourHeight`), keeping the hour at the top of
+   *  the grid in place. */
   fitHours(): void {
-    const n = state.cfg.view.visible_hours;
-    if (!n || !this.scroller?.isConnected) return;
-    const height = this.scroller.clientHeight;
-    if (height <= 0) return;
-    const hour = Math.max(16, height / n);
+    const fill = this.fillHeight;
+    if (fill <= 0) return;
+    const hour = hourHeight(state.cfg.view, fill);
     const root = document.documentElement;
     const before = parseFloat(getComputedStyle(root).getPropertyValue("--hour")) || hour;
-    if (Math.abs(before - hour) < 0.25) return;
+    // A small difference counts 24 times over the day, as a gap under the grid.
+    if (Math.abs(before - hour) < 0.01) return;
     const top = this.scroller.scrollTop;
     root.style.setProperty("--hour", `${hour}px`);
     this.scroller.scrollTop = (top / before) * hour;
@@ -327,6 +332,11 @@ export class TimeGrid {
       gutter.append(col);
     }
     const body = el("div", "grid-body");
+    for (let h = 0; h < 24; h++) {
+      const line = el("div", "hour-line");
+      line.style.top = `calc(var(--hour) * ${h})`;
+      body.append(line);
+    }
     const cols = el("div", "cols");
     const days = this.days();
     this.cols = days.map((d, i) => {
@@ -617,6 +627,14 @@ interface Geometry {
   minAt: (y: number) => number;
   step: (e: PointerEvent) => number;
   rect: DOMRect;
+}
+
+/** How tall an hour is in a grid where `fill` makes the whole day fit: with `visible_hours`,
+ *  that many fill the grid; otherwise `hour_height`, or more when the day would end above the
+ *  bottom of a tall window. */
+export function hourHeight(view: Pick<Config["view"], "hour_height" | "visible_hours">, fill: number): number {
+  if (view.visible_hours) return Math.max(16, (fill * 24) / view.visible_hours);
+  return Math.max(view.hour_height, fill);
 }
 
 /** "14:00 – 15:00" */
