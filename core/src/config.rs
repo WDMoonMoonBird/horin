@@ -41,8 +41,8 @@ pub struct AppConfig {
 pub struct OpenEventsIn {
     /// The app's name, for the menu item: `Open in <name>`.
     pub name: String,
-    /// The URL to open, with `{calendar}`, `{title}`, `{date}` and `{datetime}` filled in from
-    /// the event; empty = Calendar.app.
+    /// The URL to open, with `{calendar}`, `{title}`, `{date}`, `{datetime}` and `{start}`
+    /// filled in from the event; empty = Calendar.app.
     pub url: String,
 }
 

@@ -361,8 +361,9 @@ pub async fn location_access(app: AppHandle, ask: bool) -> crate::weather::Acces
 }
 
 /// `[app] open_events_in` filled in for `event`: `{calendar}`, `{title}`, `{date}`
-/// (`2026-12-24`) and `{datetime}` (`2026-12-24T09:30:00+0100`; only the date for all-day
-/// events), percent-encoded. None when the template isn't the URL of an app.
+/// (`2026-12-24`), `{datetime}` (`2026-12-24T09:30:00+0100`; only the date for all-day
+/// events) and `{start}` (the same, but midnight for all-day events), percent-encoded.
+/// None when the template isn't the URL of an app.
 fn event_url(template: &str, event: &Event) -> Option<String> {
     let template = template.trim();
     let (scheme, _) = template.split_once(':')?;
@@ -374,20 +375,20 @@ fn event_url(template: &str, event: &Event) -> Option<String> {
         return None;
     }
     let date = clock::format_date(clock::local_date(event.start));
-    let datetime = if event.all_day {
-        date.clone()
-    } else {
-        chrono::DateTime::from_timestamp_millis(event.start)?
-            .with_timezone(&chrono::Local)
-            .format("%Y-%m-%dT%H:%M:%S%z")
-            .to_string()
-    };
+    // All-day events start at local midnight. BusyCal reads a bare date as midnight UTC, which
+    // is still the day before west of it; `{start}` has the offset for them too.
+    let start = chrono::DateTime::from_timestamp_millis(event.start)?
+        .with_timezone(&chrono::Local)
+        .format("%Y-%m-%dT%H:%M:%S%z")
+        .to_string();
+    let datetime = if event.all_day { &date } else { &start };
     // Encoded values have no braces, so a title like "{date}" isn't filled in again.
     Some(
         template
             .replace("{calendar}", &percent_encode(&event.calendar))
             .replace("{title}", &percent_encode(&event.title))
-            .replace("{datetime}", &percent_encode(&datetime))
+            .replace("{datetime}", &percent_encode(datetime))
+            .replace("{start}", &percent_encode(&start))
             .replace("{date}", &percent_encode(&date)),
     )
 }
@@ -738,11 +739,20 @@ mod tests {
             timed.starts_with("x-cal:2026-12-24T09%3A00%3A00"),
             "{timed}"
         );
+        assert_eq!(event_url("x-cal:{start}", &e).unwrap(), timed);
         e.all_day = true;
+        e.start = clock::midnight(clock::parse_date("2026-12-24").unwrap());
         assert_eq!(
             event_url("x-cal:{datetime}", &e).unwrap(),
             "x-cal:2026-12-24"
         );
+        let all_day = event_url("x-cal:{start}", &e).unwrap();
+        assert!(
+            all_day.starts_with("x-cal:2026-12-24T00%3A00%3A00")
+                && all_day.len() > "x-cal:2026-12-24T00%3A00%3A00".len(),
+            "{all_day}"
+        );
+        assert_eq!(event_url("x-cal:{date}", &e).unwrap(), "x-cal:2026-12-24");
         for bad in [
             "",
             "BusyCal",

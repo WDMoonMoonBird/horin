@@ -231,7 +231,7 @@ skip_free = true</code></pre>
 <pre><code>[app]
 open_events_in = { name = "BusyCal", url = "busycalevent://find/{calendar}/{title}/{datetime}" }</code></pre>
 
-<p>horin fills in <code>{calendar}</code>, <code>{title}</code>, <code>{date}</code> and <code>{datetime}</code> from the event. An empty <code>url</code> means Apple’s Calendar.</p>
+<p>horin fills in <code>{calendar}</code>, <code>{title}</code>, <code>{date}</code>, <code>{datetime}</code> and <code>{start}</code> from the event. For all-day events <code>{datetime}</code> is only the date, while <code>{start}</code> is midnight with the UTC offset. An empty <code>url</code> means Apple’s Calendar.</p>
 
 <h2 id="agents">AI agents</h2>
 <p>horin can let AI agents such as Claude Code use your calendar. It is off until you turn it on in <strong>Settings → MCP</strong>, where <strong>Copy client config</strong> gives you the setup for your client. <a href="/docs/mcp/">AI agents (MCP)</a> has the details.</p>

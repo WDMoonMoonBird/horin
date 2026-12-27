@@ -954,7 +954,7 @@ export const HINTS: Record<string, string> = {
   "Default alert": "The alert new events get. Send Test Alert shows what one looks like.",
   "Open events in": "The name of the calendar app that “Open in …” in an event's menu and the command palette opens. Used together with the URL below.",
   "Open events with URL":
-    "The URL that shows an event in that app. {calendar}, {title}, {date} and {datetime} are filled in from the event. Leave empty to use Calendar.",
+    "The URL that shows an event in that app. {calendar}, {title}, {date}, {datetime} and {start} are filled in from the event. Leave empty to use Calendar.",
   "Show notifications for event alerts": "Show each event's alerts as macOS notifications when they come due.",
   "All-day events block free time":
     "Finding free time (horin free, or an AI client over MCP) skips all-day events such as birthdays. All-day events in the calendars chosen here, such as holidays or time off, take up their whole day instead.",

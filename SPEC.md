@@ -522,8 +522,9 @@ link there; the item then reads `Open in <name>`:
 open_events_in = { name = "BusyCal", url = "busycalevent://find/{calendar}/{title}/{datetime}" }
 ```
 
-`{calendar}`, `{title}`, `{date}` (`2026-12-24`) and `{datetime}` (`2026-12-24T09:30:00+0100`,
-only the date for all-day events) are filled in percent-encoded. An empty `url` means
+`{calendar}`, `{title}`, `{date}` (`2026-12-24`), `{datetime}` (`2026-12-24T09:30:00+0100`,
+only the date for all-day events) and `{start}` (the same, but midnight for all-day events, for
+apps that read a bare date as UTC) are filled in percent-encoded. An empty `url` means
 Calendar.app; `file:` URLs and text without a scheme are refused. Apps that look events up by
 title and date, as BusyCal does, may pick the wrong one of several with the same name.
 
