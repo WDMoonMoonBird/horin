@@ -16,6 +16,8 @@
   --grid-line: color-mix(in srgb, var(--border) 60%, var(--bg));
   --now-line: var(--accent);
   --event-alpha: 18%;
+  /* Around the selected event; the one derived token a theme file may set. */
+  --selected-outline: var(--text);
   /* `[view] event_fill` and `past_event_opacity`, set by applyConfig. */
   --event-fill: 0%;
   --past-opacity: 0.6;
@@ -1445,7 +1447,7 @@ body.with-tz2 .gutter {
 
 /* Among filled events the fill alone doesn't mark the selected one. */
 .filled-events .event.selected {
-  outline: 1.5px solid var(--text);
+  outline: 1.5px solid var(--selected-outline);
   outline-offset: -1px;
 }
 
@@ -1506,7 +1508,7 @@ body.with-tz2 .gutter {
 
 .bar.selected,
 .chip.selected {
-  outline: 1.5px solid var(--text);
+  outline: 1.5px solid var(--selected-outline);
   outline-offset: -1px;
   z-index: 4;
   opacity: 1;

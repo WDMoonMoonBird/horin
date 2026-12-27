@@ -323,7 +323,7 @@ Floating panel in the kayet style: centred near the top, fuzzy-filtered list. It
   widest overlap, and blocks expand right when the column next to them is free).
 - **Event fill:** `[view] event_fill` (Settings → Appearance, 0–100, 0 by default) fills timed
   events with that percentage of the calendar color, mixed into `--bg` so it stays opaque. The
-  selected event then also gets the 1.5px `--text` outline of chips and bars, and its fill is
+  selected event then also gets the 1.5px `--selected-outline` outline of chips and bars, and its fill is
   never lighter than the others'.
 - Past events are rendered at 60% opacity; `[view] past_event_opacity` (Settings → Appearance,
   20–100) changes it in every view, and 100 doesn't fade them.
@@ -347,7 +347,7 @@ month's name opens Month view. `J` / `K` move by a year.
 ### 6.4 Event states
 | State                          | Rendering                                                   |
 |--------------------------------|-------------------------------------------------------------|
-| Selected                       | tinted fill (1.5px `--text` outline on chips and bars, and on timed events with `event_fill`), details shown |
+| Selected                       | tinted fill (1.5px `--selected-outline` outline on chips and bars, and on timed events with `event_fill`), details shown |
 | Declined by me                 | title struck through, 40% opacity (hidden if `[view] show_declined = false`) |
 | Invitation pending (needs reply) | dashed left border, calendar-color title                   |
 | Tentative / maybe              | dotted left border (hatched fill on all-day bars)            |
@@ -554,6 +554,8 @@ Same model as kayet (see kayet SPEC §9). horin can load kayet theme files uncha
 - Base tokens come from the theme file (`bg`, `bg-sidebar`, `text`, `text-muted`, `border`,
   `accent`, `selection`). horin derives its own tokens from them (`--bg-weekend`,
   `--grid-line`, `--now-line`, `--event-alpha`). Syntax-highlight keys are ignored.
+- A theme file may also set `selected-outline`, the outline of the selected event; without it
+  the outline is `--text`. It is horin's own key, which the bundled themes leave out.
 - `mode = "system" | "light" | "dark"`, default `system`, which follows macOS live.
   `⌘⇧L` lists the modes and `Switch Theme…` lists the palettes. Moving the highlight previews
   live, `Esc` reverts, `Enter` applies and saves.

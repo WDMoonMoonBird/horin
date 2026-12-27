@@ -15,6 +15,7 @@ export const THEME_TOKENS = [
   "border",
   "accent",
   "selection",
+  "selected-outline",
 ] as const;
 
 /** Theme colors are hex: #rgb, #rrggbb or #rrggbbaa. */
