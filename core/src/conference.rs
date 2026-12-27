@@ -1,5 +1,5 @@
 //! Meeting-link detection (SPEC.md §4.5): the first Google Meet, Zoom, Teams, Webex or Slack
-//! huddle URL in the event's URL, location or notes.
+//! huddle URL in the event's URL, location or notes, also when Outlook Safe Links wrapped it.
 
 /// Finds the first meeting URL, looking at `url`, then `location`, then `notes`.
 pub fn detect(url: &str, location: &str, notes: &str) -> Option<String> {
@@ -10,7 +10,10 @@ pub fn detect(url: &str, location: &str, notes: &str) -> Option<String> {
 
 /// The first meeting URL in `text`.
 fn first_meeting_url(text: &str) -> Option<String> {
-    candidates(text).find(|u| is_meeting(u))
+    candidates(text).find(|u| match safe_links_target(u) {
+        Some(target) => is_meeting(&target),
+        None => is_meeting(u),
+    })
 }
 
 /// URL-looking tokens in `text`, with trailing punctuation trimmed.
@@ -34,6 +37,39 @@ fn host_and_path(url: &str) -> Option<(String, &str)> {
     Some((host.to_ascii_lowercase(), path))
 }
 
+/// The original URL inside a Microsoft Defender Safe Links wrapper
+/// (`https://<region>.safelinks.protection.outlook.com/?url=<encoded>&data=…`).
+fn safe_links_target(url: &str) -> Option<String> {
+    let (host, path) = host_and_path(url)?;
+    if !host.ends_with(".safelinks.protection.outlook.com") {
+        return None;
+    }
+    let (_, query) = path.split_once('?')?;
+    query
+        .split('&')
+        .find_map(|kv| kv.strip_prefix("url="))
+        .map(percent_decode)
+}
+
+/// Decodes `%XX` escapes once; malformed ones are kept as they are.
+fn percent_decode(s: &str) -> String {
+    let hex = |b: u8| (b as char).to_digit(16).and_then(|d| u8::try_from(d).ok());
+    let mut rest = s.as_bytes();
+    let mut out = Vec::with_capacity(rest.len());
+    while let [first, tail @ ..] = rest {
+        if let (b'%', [hi, lo, after @ ..]) = (first, tail)
+            && let (Some(hi), Some(lo)) = (hex(*hi), hex(*lo))
+        {
+            out.push(hi << 4 | lo);
+            rest = after;
+        } else {
+            out.push(*first);
+            rest = tail;
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 fn is_meeting(url: &str) -> bool {
     if url.starts_with("zoommtg://") {
         return true;
@@ -46,7 +82,8 @@ fn is_meeting(url: &str) -> bool {
     (host == "meet.google.com" && path.len() > 1)
         || (under("zoom.us") && (path.starts_with("/j/") || path.starts_with("/my/")))
         || (under("zoomgov.com") && path.starts_with("/j/"))
-        || (host == "teams.microsoft.com" && path.starts_with("/l/meetup-join/"))
+        || (host == "teams.microsoft.com"
+            && (path.starts_with("/l/meetup-join/") || path.starts_with("/meet/")))
         || (host == "teams.live.com" && path.starts_with("/meet/"))
         || (under("webex.com") && path.len() > 1)
         || (under("slack.com") && path.contains("huddle"))
@@ -85,6 +122,8 @@ mod tests {
             "https://zoom.us/j/123",
             "zoommtg://zoom.us/join?confno=123",
             "https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc",
+            "https://teams.microsoft.com/meet/1234567890123?p=AbCdEf123",
+            "https://teams.live.com/meet/1234567890123?p=AbCdEf123",
             "https://acme.webex.com/meet/jdoe",
             "https://app.slack.com/huddle/T123/C456",
         ] {
@@ -105,6 +144,41 @@ mod tests {
         assert_eq!(detect("", "", "https://meet.google.com/"), None);
         assert_eq!(detect("", "", "https://zoom.us/pricing"), None);
         assert_eq!(detect("", "", "https://evilzoom.us/j/1"), None);
+    }
+
+    #[test]
+    fn detects_safe_links_and_keeps_them_wrapped() {
+        for target in [
+            "https%3A%2F%2Fteams.microsoft.com%2Fl%2Fmeetup-join%2F19%253ameeting_abc%2F0",
+            "https%3a%2f%2fteams.microsoft.com%2fmeet%2f1234567890123%3fp%3dAbCdEf123",
+            "https%3A%2F%2Fus02web.zoom.us%2Fj%2F123%3Fpwd%3Dxyz",
+            "https%3A%2F%2Fmeet.google.com%2Fabc-defg-hij",
+        ] {
+            let url = format!(
+                "https://nam02.safelinks.protection.outlook.com/?url={target}&data=05%7C02&reserved=0"
+            );
+            let notes = format!("Join the meeting now<{url}>\nMeeting ID: 123");
+            assert_eq!(detect("", "", &notes), Some(url), "{target}");
+        }
+    }
+
+    #[test]
+    fn ignores_safe_links_to_other_pages() {
+        for url in [
+            "https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2F&data=x",
+            "https://nam02.safelinks.protection.outlook.com/?data=x",
+            "https://nam02.safelinks.protection.outlook.com/",
+            "https://safelinks.example.com/?url=https%3A%2F%2Fmeet.google.com%2Fabc-defg-hij",
+        ] {
+            assert_eq!(detect(url, "", ""), None, "{url}");
+        }
+    }
+
+    #[test]
+    fn percent_decodes_once() {
+        assert_eq!(percent_decode("a%2Fb%253a%c3%B3"), "a/b%3aó");
+        assert_eq!(percent_decode("100%"), "100%");
+        assert_eq!(percent_decode("%zz%4"), "%zz%4");
     }
 
     #[test]

@@ -148,9 +148,12 @@ Fields horin reads from `EKEvent`:
 ### 4.5 Conference links
 horin looks for the first meeting URL in this order: `URL`, `location`, `notes`. It recognizes
 Google Meet (`meet.google.com/…`), Zoom (`*.zoom.us/j/…`, `zoommtg://`), Microsoft Teams
-(`teams.microsoft.com/l/meetup-join/…`), Webex and Slack huddles. When one is found, a
-`Join` button appears on the event (details panel, popover, menu bar popover) and opens the
-URL with `open`. Zoom links are rewritten to `zoommtg://` when the Zoom app is installed.
+(`teams.microsoft.com/l/meetup-join/…`, `teams.microsoft.com/meet/…`, `teams.live.com/meet/…`),
+Webex and Slack huddles. Links wrapped by Outlook Safe Links
+(`*.safelinks.protection.outlook.com/?url=…`) are recognized by the URL inside them, and open
+still wrapped. When one is found, a `Join` button appears on the event (details panel, popover,
+menu bar popover) and opens the URL with `open`. Zoom links are rewritten to
+`zoommtg://` when the Zoom app is installed, unless they are wrapped.
 
 ### 4.6 Time zones
 - Everything is shown in the **system time zone**. horin follows changes live
