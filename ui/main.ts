@@ -7,6 +7,7 @@ import {
   on,
   type Access,
   type CalEvent,
+  type CalendarGroup,
   type Config,
   type Draft,
   type MainRequest,
@@ -848,6 +849,7 @@ function commandItems(): PaletteItem[] {
     ["text-reset", "Actual Text Size", "⌘0"],
     ["sidebar", "Toggle Sidebar", "⌘\\"],
     ["details", "Toggle Details", "⌘⌥\\"],
+    ["save-group", "Save Visible Calendars as Group…"],
     ["add-time-zone", "Add Time Zone…"],
     ["weather", "Toggle Weather"],
     ["refresh", "Refresh", "⌘R"],
@@ -867,6 +869,13 @@ function commandItems(): PaletteItem[] {
     cliInstalled ? ["uninstall-cli", "Uninstall Command Line Tool…"] : ["install-cli", "Install Command Line Tool…"],
   ];
   const out: PaletteItem[] = items.map(([id, label, shortcut]) => ({ id: `cmd:${id}`, label, shortcut }));
+  for (const g of calendarGroups()) {
+    out.push({
+      id: `grp:${g.name}`,
+      label: `Show Group: ${g.name}`,
+      ...(sidebar.showsGroup(g) ? { detail: "current" } : {}),
+    });
+  }
   for (const a of state.accounts) {
     for (const c of a.calendars) {
       if (c.excluded) continue;
@@ -879,6 +888,11 @@ function commandItems(): PaletteItem[] {
     }
   }
   return out;
+}
+
+/** The groups in config.toml; one without a name can't be chosen. */
+function calendarGroups(): CalendarGroup[] {
+  return (state.cfg.calendars.groups ?? []).filter((g) => g.name.trim());
 }
 
 const found = new Map<string, CalEvent>();
@@ -927,7 +941,37 @@ async function runPaletteItem(id: string): Promise<void> {
     await render();
     return;
   }
+  if (id.startsWith("grp:")) {
+    const group = calendarGroups().find((g) => g.name === id.slice(4));
+    if (group) await sidebar.showGroup(group);
+    return;
+  }
   command(id.slice(4));
+}
+
+function saveGroupPalette(): void {
+  const visible = sidebar.visibleIds();
+  if (!visible.length) {
+    toast("No calendars are visible");
+    return;
+  }
+  void palette.open([], {
+    kind: "save-group",
+    placeholder: "Save visible calendars as group…",
+    empty: "",
+    prompt: "Type a name for the group",
+    pick: (name) =>
+      void api.saveCalendarGroup(name, visible).then(
+        () => toast(`Saved group “${name}”`),
+        (e) => toast(message(e)),
+      ),
+    live: (name) => {
+      if (!name) return [];
+      const exists = calendarGroups().some((g) => g.name === name);
+      const count = `${visible.length} ${visible.length === 1 ? "calendar" : "calendars"}`;
+      return [{ id: name, label: `${exists ? "Replace" : "Save"} Group: ${name}`, detail: count }];
+    },
+  });
 }
 
 function goToDatePalette(): void {
@@ -1062,6 +1106,9 @@ function command(id: string): void {
     case "sidebar":
     case "toggle-sidebar":
       settings_change((c) => (c.ui.sidebar_visible = !c.ui.sidebar_visible));
+      break;
+    case "save-group":
+      saveGroupPalette();
       break;
     case "add-time-zone":
       if (!state.cfg.ui.sidebar_visible) settings_change((c) => (c.ui.sidebar_visible = true));

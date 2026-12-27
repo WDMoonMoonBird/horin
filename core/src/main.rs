@@ -128,6 +128,7 @@ fn main() {
             commands::list_accounts,
             commands::set_calendar_visible,
             commands::set_visible_only,
+            commands::save_calendar_group,
             commands::set_calendar_excluded,
             commands::set_default_calendar,
             commands::default_calendar,

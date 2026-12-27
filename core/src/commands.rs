@@ -160,7 +160,7 @@ pub fn set_calendar_excluded(
     });
 }
 
-/// Shows exactly `visible` among `all` (solo, show all, hide all in account).
+/// Shows exactly `visible` among `all` (solo, a group, show all, hide all in account).
 #[tauri::command]
 pub fn set_visible_only(
     app: AppHandle,
@@ -174,6 +174,17 @@ pub fn set_visible_only(
             .hidden
             .extend(all.into_iter().filter(|id| !visible.contains(id)));
     });
+}
+
+/// Saves `calendars` as a group, replacing the group of that name if there is one.
+#[tauri::command]
+pub fn save_calendar_group(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    name: String,
+    calendars: Vec<String>,
+) {
+    state.update_config(&app, |cfg| cfg.calendars.save_group(name, calendars));
 }
 
 #[tauri::command]

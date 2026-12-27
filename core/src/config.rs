@@ -226,6 +226,29 @@ pub struct CalendarsConfig {
     /// `calendarIdentifier` values whose all-day events count as busy when finding free time
     /// (e.g. holidays, out of office). Other all-day events are skipped.
     pub busy_all_day: Vec<String>,
+    /// Named sets of calendars to switch between. Left out of the file while there are none: a
+    /// written `groups = []` would make a `[[calendars.groups]]` added by hand invalid TOML.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<CalendarGroup>,
+}
+
+/// A named visibility set; a calendar can be in several (SPEC.md §5.3).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CalendarGroup {
+    pub name: String,
+    /// `calendarIdentifier` values, from any account.
+    pub calendars: Vec<String>,
+}
+
+impl CalendarsConfig {
+    /// Adds a group, or gives the one with that name new calendars.
+    pub fn save_group(&mut self, name: String, calendars: Vec<String>) {
+        match self.groups.iter_mut().find(|g| g.name == name) {
+            Some(group) => group.calendars = calendars,
+            None => self.groups.push(CalendarGroup { name, calendars }),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -770,6 +793,38 @@ mod tests {
         let text = toml::to_string_pretty(&cfg).unwrap();
         assert!(text.contains("style = \"countdown\""));
         assert_eq!(parse(&text).unwrap(), cfg);
+    }
+
+    #[test]
+    fn calendar_groups_can_be_added_by_hand_to_a_written_file() {
+        let mut text = toml::to_string_pretty(&Config::default()).unwrap();
+        assert!(!text.contains("groups"));
+        text.push_str("\n[[calendars.groups]]\nname = \"Family\"\ncalendars = [\"a\", \"b\"]\n");
+        text.push_str("\n[[calendars.groups]]\nname = \"Work\"\ncalendars = [\"b\"]\n");
+        let cfg = parse(&text).unwrap();
+        assert_eq!(cfg.calendars.groups.len(), 2);
+        assert_eq!(cfg.calendars.groups[0].name, "Family");
+        assert_eq!(cfg.calendars.groups[0].calendars, ["a", "b"]);
+        assert_eq!(parse(&toml::to_string_pretty(&cfg).unwrap()).unwrap(), cfg);
+        // A Settings change made on a copy without the groups keeps them.
+        let base = Config::default();
+        let mut mine = base.clone();
+        mine.view.show_weekends = false;
+        assert_eq!(
+            rebase(&base, &mine, &cfg).calendars.groups,
+            cfg.calendars.groups
+        );
+    }
+
+    #[test]
+    fn saving_a_group_replaces_the_one_with_its_name() {
+        let mut calendars = CalendarsConfig::default();
+        calendars.save_group("Family".into(), vec!["a".into()]);
+        calendars.save_group("Work".into(), vec!["b".into()]);
+        calendars.save_group("Family".into(), vec!["c".into()]);
+        assert_eq!(calendars.groups.len(), 2);
+        assert_eq!(calendars.groups[0].name, "Family");
+        assert_eq!(calendars.groups[0].calendars, ["c"]);
     }
 
     #[test]

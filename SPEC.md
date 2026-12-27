@@ -267,7 +267,15 @@ the calendar list at the top of the right pane.
 Floating panel in the kayet style: centred near the top, fuzzy-filtered list. It contains:
 - **Actions:** New Event, Open in Calendar (while an event is selected; see 8.4), Go to Today, Go to Date… (accepts `dec 24`, `2026-12-24`, `+3d`,
   `next mon`), Day / Week / Month / Year view, Toggle Sidebar, Refresh, Switch Theme…, Switch
-  Appearance…, Settings…, Menu Bar Style…, Toggle Weather, Show / Hide calendar `<name>`.
+  Appearance…, Settings…, Menu Bar Style…, Toggle Weather, Show / Hide calendar `<name>`,
+  Show Group: `<name>`, Save Visible Calendars as Group….
+- **Calendar groups** (`[[calendars.groups]]`): named sets of calendars, across accounts; a
+  calendar can be in several. `Show Group: <name>` shows exactly the group's calendars, and
+  choosing the same group again restores the previous set, like `⌥`-click in the sidebar. The
+  group whose calendars are exactly the visible ones is marked `current`. Calendars that no
+  longer exist or are turned off in Settings → Accounts are skipped; with none left, a toast says
+  so and nothing changes. `Save Visible Calendars as Group…` asks for a name; an existing
+  group's name replaces its calendars. Groups are renamed and deleted in `config.toml`.
 - **Event search:** typing at least 2 characters also searches event titles, locations and
   notes from 1 year back to 1 year ahead, in visible calendars. Results show date, time and a
   calendar color dot. `Enter` jumps to the event and selects it. Search runs in Rust on a
@@ -659,6 +667,10 @@ hidden = []                    # calendarIdentifier values hidden in horin
 excluded = []                  # turned off in Settings → Accounts: not in the sidebar nor any view
 default = ""                   # calendarIdentifier for new events; empty = system default
 busy_all_day = []              # calendars whose all-day events block free time (holidays, time off)
+
+# [[calendars.groups]]         # any number of named calendar sets (5.3); none by default
+# name = "Family"
+# calendars = ["<calendarIdentifier>", "<calendarIdentifier>"]
 
 [events]
 default_duration = 30          # minutes

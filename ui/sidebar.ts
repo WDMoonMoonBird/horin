@@ -1,7 +1,7 @@
 // The sidebar's calendar list (SPEC.md §5.2): calendars grouped by account, visibility saved in
 // config, ⌥-click to show only one, a native context menu, and the side panes' resizable widths.
 
-import { api, message, type Calendar } from "./api";
+import { api, message, type Calendar, type CalendarGroup } from "./api";
 import { showMenu } from "./context";
 import { icons } from "./icons";
 import { el, state } from "./state";
@@ -57,10 +57,16 @@ export function scrollArrows(scroller: HTMLElement, wrapper: HTMLElement, what: 
   return update;
 }
 
+function sameSet(a: string[], b: string[]): boolean {
+  const set = new Set(a);
+  return set.size === new Set(b).size && b.every((id) => set.has(id));
+}
+
 export class Sidebar {
   private collapsed = new Set<string>();
-  /** The visible set before an ⌥-click solo, restored by the next ⌥-click on it. */
-  private beforeSolo: { id: string; visible: string[] } | null = null;
+  /** What an ⌥-click solo or a group (`key`) shows, and the visible set before it, restored
+   *  by choosing the same one again. */
+  private beforeSolo: { key: string; shown: string[]; visible: string[] } | null = null;
 
   private readonly updateArrows: () => void;
 
@@ -143,7 +149,7 @@ export class Sidebar {
     return state.accounts.flatMap((a) => a.calendars.filter((c) => !c.excluded).map((c) => c.id));
   }
 
-  private visibleIds(): string[] {
+  visibleIds(): string[] {
     return state.accounts.flatMap((a) => a.calendars.filter((c) => c.visible).map((c) => c.id));
   }
 
@@ -158,16 +164,40 @@ export class Sidebar {
   }
 
   /** ⌥-click: show only this calendar; ⌥-click it again to restore the previous set. */
-  private async solo(id: string): Promise<void> {
-    const back = this.beforeSolo;
-    if (back && back.id === id) {
-      this.beforeSolo = null;
+  private solo(id: string): Promise<void> {
+    return this.showOnly(`cal:${id}`, [id]);
+  }
+
+  /** Shows exactly the group's calendars; the same group again restores the previous set. */
+  async showGroup(group: CalendarGroup): Promise<void> {
+    const ids = this.groupIds(group);
+    // Hiding everything would look like a broken calendar.
+    if (!ids.length) this.hooks.toast(`No calendars of “${group.name}” found`);
+    else await this.showOnly(`group:${group.name}`, ids);
+  }
+
+  /** Whether exactly the group's calendars are visible. */
+  showsGroup(group: CalendarGroup): boolean {
+    const ids = this.groupIds(group);
+    return ids.length > 0 && sameSet(ids, this.visibleIds());
+  }
+
+  /** The group's calendars that exist and aren't turned off in Settings → Accounts. */
+  private groupIds(group: CalendarGroup): string[] {
+    return this.allIds().filter((id) => group.calendars.includes(id));
+  }
+
+  /** Shows only `ids`. Asked again with the same `key`, restores the set visible before. */
+  private async showOnly(key: string, ids: string[]): Promise<void> {
+    const visible = this.visibleIds();
+    // Visibility changed some other way since (palette, config file): nothing to go back to.
+    const back = this.beforeSolo && sameSet(this.beforeSolo.shown, visible) ? this.beforeSolo : null;
+    if (back && back.key === key && sameSet(ids, visible)) {
       await this.setVisible(this.allIds(), back.visible);
       return;
     }
-    const previous = back ? back.visible : this.visibleIds();
-    await this.setVisible(this.allIds(), [id]);
-    this.beforeSolo = { id, visible: previous };
+    await this.setVisible(this.allIds(), ids);
+    this.beforeSolo = { key, shown: ids, visible: back ? back.visible : visible };
   }
 
   private async hideAccount(accountId: string): Promise<void> {

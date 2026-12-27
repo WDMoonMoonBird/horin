@@ -35,7 +35,14 @@ export interface Config {
     past_event_opacity: number;
     secondary_timezone: string;
   };
-  calendars: { hidden: string[]; excluded: string[]; default: string; busy_all_day: string[] };
+  calendars: {
+    hidden: string[];
+    excluded: string[];
+    default: string;
+    busy_all_day: string[];
+    /** Left out while there are none. */
+    groups?: CalendarGroup[];
+  };
   events: { default_duration: number; default_alert: number; snap_minutes: number };
   menubar: {
     style: MenubarStyle;
@@ -56,6 +63,13 @@ export interface Config {
 export interface ThemeFile {
   light: Record<string, string>;
   dark: Record<string, string>;
+}
+
+/** A named set of calendars that can be shown at once. */
+export interface CalendarGroup {
+  name: string;
+  /** Calendar ids, from any account. */
+  calendars: string[];
 }
 
 export interface Calendar {
@@ -295,6 +309,7 @@ export const api = {
   setCalendarVisible: (id: string, visible: boolean) => invoke<void>("set_calendar_visible", { id, visible }),
   setCalendarExcluded: (id: string, excluded: boolean) => invoke<void>("set_calendar_excluded", { id, excluded }),
   setVisibleOnly: (all: string[], visible: string[]) => invoke<void>("set_visible_only", { all, visible }),
+  saveCalendarGroup: (name: string, calendars: string[]) => invoke<void>("save_calendar_group", { name, calendars }),
   setDefaultCalendar: (id: string) => invoke<void>("set_default_calendar", { id }),
   defaultCalendar: () => invoke<string | null>("default_calendar"),
   eventsInRange: (start: string, days: number) => invoke<RangeView>("events_in_range", { start, days }),
