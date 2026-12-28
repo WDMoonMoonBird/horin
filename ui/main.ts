@@ -1473,7 +1473,6 @@ function applyConfig(cfg: Config, previous: Config | null): void {
   // The week starts where the settings put it again, and the all-day lane follows its setting.
   if (changed((c) => [c.view.first_day_of_week, c.view.week_layout])) state.lead = null;
   if (changed((c) => c.view.expand_all_day)) timeGrid.resetLane();
-  if (changed((c) => c.ui.language)) settings.relabel();
   settings.sync();
   void render();
 }

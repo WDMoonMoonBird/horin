@@ -35,10 +35,13 @@ export function lookup(catalogs: Catalogs, language: Language, key: string, vars
   return interpolate(template, vars);
 }
 
-/** `system` follows the Mac's preferred language; anything else falls back to English. */
+/** `system` follows the Mac's preferred language; Traditional Chinese and anything else fall back to English. */
 export function resolveLanguage(pref: LanguagePref, systemLocale: string): Language {
   if (pref !== "system") return pref;
-  return systemLocale.toLowerCase().startsWith("zh") ? "zh-CN" : "en";
+  const parts = systemLocale.toLowerCase().split(/[-_]/);
+  if (parts[0] !== "zh") return "en";
+  if (parts.includes("hans")) return "zh-CN";
+  return parts.some((p) => ["hant", "tw", "hk", "mo"].includes(p)) ? "en" : "zh-CN";
 }
 
 let pref: LanguagePref = "system";

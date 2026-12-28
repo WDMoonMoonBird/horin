@@ -21,8 +21,18 @@ describe("resolveLanguage", () => {
   it("follows the Mac's language in system mode", () => {
     expect(resolveLanguage("system", "zh-Hans-US")).toBe("zh-CN");
     expect(resolveLanguage("system", "zh_CN")).toBe("zh-CN");
+    expect(resolveLanguage("system", "zh")).toBe("zh-CN");
+    expect(resolveLanguage("system", "zh-Hans-TW")).toBe("zh-CN");
     expect(resolveLanguage("system", "de-DE")).toBe("en");
     expect(resolveLanguage("system", "en-US")).toBe("en");
+  });
+
+  it("falls back to English for Traditional Chinese locales", () => {
+    expect(resolveLanguage("system", "zh-Hant-TW")).toBe("en");
+    expect(resolveLanguage("system", "zh-TW")).toBe("en");
+    expect(resolveLanguage("system", "zh-HK")).toBe("en");
+    expect(resolveLanguage("system", "zh-MO")).toBe("en");
+    expect(resolveLanguage("system", "zh-Hant-CN")).toBe("en");
   });
 
   it("honours an explicit choice", () => {

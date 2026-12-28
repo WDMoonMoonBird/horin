@@ -41,12 +41,12 @@ fn main() {
     // windows.
     let args: Vec<String> = std::env::args().skip(1).collect();
     if cli::wanted(&args) {
-        // Without creating a config file just to run `horin help`.
-        if let Ok(text) = std::fs::read_to_string(config::config_path())
-            && let Ok(cfg) = config::parse(&text)
-        {
-            i18n::set_from_config(&cfg);
-        }
+        // Match the app's default-config fallback without creating a file just to run `horin help`.
+        let cfg = std::fs::read_to_string(config::config_path())
+            .ok()
+            .and_then(|text| config::parse(&text).ok())
+            .unwrap_or_default();
+        i18n::set_from_config(&cfg);
         std::process::exit(cli::main(&args));
     }
     // Started by `horin <command>`: no window, just the menu bar item and the socket. The

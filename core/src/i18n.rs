@@ -47,11 +47,23 @@ impl Pref {
         }
     }
 
-    /// `system` resolves to `zh-CN` for a Chinese Mac and `en` for everything else.
+    /// `system` resolves to `zh-CN` for a Simplified Chinese Mac and `en` for everything else,
+    /// including Traditional Chinese locales without an explicit `Hans` subtag.
     pub fn resolve(self, system_locale: &str) -> Language {
-        if self == Self::ZhCN
-            || (self == Self::System && system_locale.to_ascii_lowercase().starts_with("zh"))
-        {
+        if self == Self::ZhCN {
+            return Language::ZhCN;
+        }
+        if self != Self::System {
+            return Language::En;
+        }
+        let locale = system_locale.to_ascii_lowercase();
+        let subtags: Vec<&str> = locale.split(['-', '_']).collect();
+        let simplified = subtags.first().is_some_and(|p| *p == "zh")
+            && (subtags.contains(&"hans")
+                || !subtags
+                    .iter()
+                    .any(|s| matches!(*s, "hant" | "tw" | "hk" | "mo")));
+        if simplified {
             Language::ZhCN
         } else {
             Language::En
@@ -60,8 +72,8 @@ impl Pref {
 }
 
 pub struct Catalogs {
-    en: HashMap<&'static str, &'static str>,
-    zh_cn: HashMap<&'static str, &'static str>,
+    en: HashMap<String, String>,
+    zh_cn: HashMap<String, String>,
 }
 
 impl Catalogs {
@@ -72,13 +84,14 @@ impl Catalogs {
         }
     }
 
-    fn get(&self, language: Language, key: &'static str) -> &'static str {
+    fn get(&self, language: Language, key: &'static str) -> &str {
         let zh = if language == Language::ZhCN {
-            self.zh_cn.get(key).copied()
+            self.zh_cn.get(key).map(String::as_str)
         } else {
             None
         };
-        zh.or_else(|| self.en.get(key).copied()).unwrap_or(key)
+        zh.or_else(|| self.en.get(key).map(String::as_str))
+            .unwrap_or(key)
     }
 }
 
@@ -147,6 +160,14 @@ mod tests {
     fn resolves_system_language() {
         assert_eq!(Pref::System.resolve("zh-Hans-US"), Language::ZhCN);
         assert_eq!(Pref::System.resolve("zh_CN"), Language::ZhCN);
+        assert_eq!(Pref::System.resolve("zh"), Language::ZhCN);
+        assert_eq!(Pref::System.resolve("zh-Hans-TW"), Language::ZhCN);
+        // Traditional Chinese locales fall back to English unless `Hans` is explicit.
+        assert_eq!(Pref::System.resolve("zh-Hant-TW"), Language::En);
+        assert_eq!(Pref::System.resolve("zh-TW"), Language::En);
+        assert_eq!(Pref::System.resolve("zh-HK"), Language::En);
+        assert_eq!(Pref::System.resolve("zh-MO"), Language::En);
+        assert_eq!(Pref::System.resolve("zh-Hant-CN"), Language::En);
         assert_eq!(Pref::System.resolve("de-DE"), Language::En);
         assert_eq!(Pref::System.resolve("en-US"), Language::En);
         assert_eq!(Pref::En.resolve("zh-Hans-US"), Language::En);
@@ -154,6 +175,22 @@ mod tests {
         assert_eq!(Pref::parse("zh-CN"), Pref::ZhCN);
         assert_eq!(Pref::parse("en"), Pref::En);
         assert_eq!(Pref::parse("nope"), Pref::System);
+    }
+
+    #[test]
+    fn parses_escaped_catalog_values() {
+        let c = Catalogs::from_strings(
+            r#"{"alert.escape":"Line 1\n\"quoted\"\u00a0done"}"#,
+            r#"{"alert.escape":"第一行\n\"引用\"\u00a0完成"}"#,
+        );
+        assert_eq!(
+            c.get(Language::En, "alert.escape"),
+            "Line 1\n\"quoted\"\u{00a0}done"
+        );
+        assert_eq!(
+            c.get(Language::ZhCN, "alert.escape"),
+            "第一行\n\"引用\"\u{00a0}完成"
+        );
     }
 
     #[test]
