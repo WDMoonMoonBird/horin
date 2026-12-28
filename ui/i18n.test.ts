@@ -63,9 +63,21 @@ describe("lookup", () => {
 });
 
 describe("bundled catalogs and active language", () => {
-  it("falls back to English until translations are added", () => {
-    expect(CATALOGS["zh-CN"]).toEqual({});
+  it("keeps every zh-CN key in the English catalog", () => {
+    for (const key of Object.keys(CATALOGS["zh-CN"])) {
+      expect(Object.prototype.hasOwnProperty.call(CATALOGS.en, key)).toBe(true);
+    }
+  });
+
+  it("uses Simplified Chinese overrides and falls back to English", () => {
     expect(t("settings.appearance.language")).toBe("Language");
+    expect(t("not.a.key")).toBe("not.a.key");
+
+    setLanguage("zh-CN");
+    expect(t("settings.appearance.language")).toBe("语言");
+    expect(t("settings.appearance.language.system")).toBe("跟随系统");
+    expect(t("settings.appearance.language.en")).toBe("English");
+    expect(t("settings.appearance.language.zh_cn")).toBe("简体中文");
     expect(t("not.a.key")).toBe("not.a.key");
   });
 
@@ -74,7 +86,7 @@ describe("bundled catalogs and active language", () => {
     setLanguage("system");
     expect(activeLanguage()).toBe("zh-CN");
     expect(languagePref()).toBe("system");
-    expect(t("settings.appearance.language")).toBe("Language");
+    expect(t("settings.appearance.language")).toBe("语言");
 
     setLanguage("en");
     expect(activeLanguage()).toBe("en");

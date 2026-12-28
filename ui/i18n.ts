@@ -11,13 +11,6 @@ export type Catalog = Record<string, string>;
 export type Catalogs = Record<Language, Catalog>;
 export type Vars = Record<string, string | number>;
 
-/** The choices in Settings → Appearance → Language; labels are native names. */
-export const LANGUAGES: [pref: LanguagePref, label: string][] = [
-  ["system", "System"],
-  ["en", "English"],
-  ["zh-CN", "简体中文"],
-];
-
 /** The catalogs bundled into the app. */
 export const CATALOGS: Catalogs = { en, "zh-CN": zhCN };
 
@@ -54,7 +47,7 @@ export function setSystemLocale(locale: string): void {
 
 /** `[ui] language`; unknown values behave like `system`. */
 export function setLanguage(next: string): void {
-  pref = LANGUAGES.some(([value]) => value === next) ? (next as LanguagePref) : "system";
+  pref = next === "system" || next === "en" || next === "zh-CN" ? next : "system";
 }
 
 export function languagePref(): LanguagePref {
